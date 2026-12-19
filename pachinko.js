@@ -9,20 +9,20 @@ const BINS = ['doom','cat','orwell','left','owners','zoo','merge','upload','shar
 const CX = 540, DW = 340, DH = 120, LX = 190, RX = 890, BW = 300, BH = 108;
 // the gates; each answer either keeps the futures on the trunk (down) or opens a side road to an ending, and maps to the game's own answers
 const F = [
- { id: 'brakes', y: 480, q: 'Keep brakes on the race with China?', o: [
+ { id: 'brakes', y: 500, q: 'Keep brakes on the race with China?', o: [
    { k: 'on', lab: 'Brakes on', pos: 'down', pl: {} },
    { k: 'off', lab: 'No brakes', pos: 'left', end: 'doom', pl: { '2027': 'accel', '2028': 'dominate', '2029.5': 'shield', '2028.75': 'deny' } }] },
- { id: 'labs', y: 690, q: 'Keep the best AI with checked labs?', o: [
+ { id: 'labs', y: 705, q: 'Keep the best AI with checked labs?', o: [
    { k: 'on', lab: 'Checked labs', pos: 'down', pl: {} },
    { k: 'off', lab: 'Anyone runs it', pos: 'right', end: 'cat', pl: { '2028.5': 'open' } }] },
- { id: 'bio', y: 870, q: 'Are there biological safeguards?', o: [
+ { id: 'bio', y: 890, q: 'Are there biological safeguards?', o: [
    { k: 'on', lab: 'Screen DNA orders', pos: 'down', pl: {} },
    { k: 'off', lab: 'Open science', pos: 'right', end: 'cat', pl: { '2027.75': 'bioopen' } }] },
- { id: 'charge', y: 1090, q: 'Who is in charge?', o: [
+ { id: 'charge', y: 1100, q: 'Who is in charge?', o: [
    { k: 'on', lab: 'People', pos: 'down', pl: {} },
    { k: 'ai', lab: 'AI', pos: 'left', end: 'zoo', pl: { '2030': 'handover' } },
    { k: 'state', lab: 'Surveillance state', pos: 'right', end: 'orwell', pl: { '2029': 'race', '2031.5': 'surveil' } }] },
- { id: 'jobs', y: 1310, q: 'The jobs go. How do people get paid?', o: [
+ { id: 'jobs', y: 1315, q: 'The jobs go. How do people get paid?', o: [
    { k: 'on', lab: 'Checks + a public share', pos: 'down', pl: {} },
    { k: 'work', lab: 'Only if they work', pos: 'left', end: 'left', pl: { '2031': 'workreq' } },
    { k: 'ubi', lab: 'Checks, no share', pos: 'right', end: 'owners', pl: { '2031': 'ubi' } }] },
@@ -30,7 +30,7 @@ const F = [
    { k: 'on', lab: 'Stay human', pos: 'down', pl: {} },
    { k: 'merge', lab: 'Merge with AI', pos: 'left', end: 'merge', pl: { '2032': 'merge' } },
    { k: 'upload', lab: 'Upload', pos: 'right', end: 'upload', pl: { '2032.5': 'upload' } }] }];
-const BIN = { doom: [LX, 532], cat: [RX, 918], zoo: [LX, 1142], orwell: [RX, 1142], left: [LX, 1362], owners: [RX, 1362], merge: [LX, 1582], upload: [RX, 1582] };
+const BIN = { doom: [LX, 552], cat: [RX, 942], zoo: [LX, 1152], orwell: [RX, 1152], left: [LX, 1367], owners: [RX, 1367], merge: [LX, 1582], upload: [RX, 1582] };
 const GIST = { doom: 'AI takes over', cat: 'Pandemic or war', zoo: 'Fed, comfy, powerless', orwell: 'Watched, ruled from above', left: 'No work, so no pay', owners: 'AI owners hold everything', merge: 'Brains wired to AI', upload: 'Minds run as software', shared: 'Abundance, people still in charge' };
 const st = {}; for (const f of F) st[f.id] = 'on';
 const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('b');
@@ -44,24 +44,38 @@ el('rect', { width: 1080, height: 1920, fill: 'var(--paper)' });
 el('text', { class: 't1', x: 44, y: 70 }, null, 'Where 100 futures land');
 el('text', { class: 't2', x: 44, y: 110 }, null, 'Each ball is one future in the Singularity Game. Flip a gate, send them another way.');
 const cap = el('text', { class: 'cap', x: CX, y: 160 }, null, '');
-const roads = el('g', {}), pegs = el('g', {}), bins = el('g', {}), gates = el('g', {}), ballG = el('g', {}), pills = el('g', {});
-ballG.parentNode.appendChild(pills); svg.appendChild(ballG);
+const roads = el('g', {}), pegs = el('g', {}), bins = el('g', {}), gates = el('g', {}), ballG = el('g', {}), signs = el('g', {}), pills = el('g', {});
+svg.appendChild(ballG); svg.appendChild(signs); svg.appendChild(pills);
 const road = (d, w, c, g, extra) => el('path', Object.assign({ d, stroke: c, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, extra || {}), g || roads);
 // trunk from the funnel to the Utopia bin
 road(`M${CX} 190V1650`, 46, 'var(--road)');
 el('path', { d: `M${CX - 40} 176h80l-22 26h-36z`, fill: 'var(--ink)' });
 for (let y = 214; y < 1640; y += 26) { const s = (Math.round(y / 26) % 2) ? -1 : 1; el('circle', { cx: CX + s * 13, cy: y, r: 3.2, fill: 'var(--peg)' }, pegs); }
 // the fixed top gate
-const G0 = 290;
-el('path', { d: `M${CX} ${G0 - DH / 2}L${CX + DW / 2} ${G0}L${CX} ${G0 + DH / 2}L${CX - DW / 2} ${G0}Z`, fill: 'var(--paper)', stroke: 'var(--ink)', 'stroke-width': 3 }, gates);
-wrap('Will there be practical limits to intelligence?', 22).forEach((ln, j, a) => el('text', { class: 'q', x: CX, y: G0 + 7 + (j - (a.length - 1) / 2) * 25 }, gates, ln));
-road(`M${CX + DW / 2} ${G0}H${RX - BW / 2 + 8}`, 3, 'var(--mid)', gates, { 'stroke-dasharray': '8 7' });
-el('text', { class: 'gl', x: (CX + DW / 2 + RX - BW / 2) / 2, y: G0 - 12, 'text-anchor': 'middle' }, gates, 'no');
+const G0 = 320;
+// a gate: a sign over the track on two posts
+function signAt(y, q) { el('path', { d: `M${CX - 32} ${y - 46}V${y - 20}M${CX + 32} ${y - 46}V${y - 20}`, stroke: 'var(--ink)', 'stroke-width': 6, 'stroke-linecap': 'round' }, signs);
+  el('rect', { x: CX - 168, y: y - 106, width: 336, height: 60, rx: 9, fill: 'var(--paper)', stroke: 'var(--ink)', 'stroke-width': 3 }, signs);
+  const ls = wrap(q, 27); ls.forEach((ln, j) => el('text', { class: 'sgn', x: CX, y: y - 69 + (j - (ls.length - 1) / 2) * 23 }, signs, ln)); }
+// a barrier arm at the mouth of a lane: raised when the lane is open, lowered (with a gap a few futures slip through) when closed
+const ARMS = {};
+function armAt(pos, y, col, len) { const px = pos === 'down' ? CX - 23 : pos === 'left' ? CX - 68 : CX + 68, py = pos === 'down' ? y + 40 : y - 15, dx = pos === 'down' ? len || 32 : 0, dy = pos === 'down' ? 0 : len || 16;
+  const g = el('g', { class: 'arm', transform: `translate(${px},${py})` }, gates), r = el('g', {}, g);
+  const bk = `M${-Math.sign(dx) * 9} ${-Math.sign(dy) * 9}L0 0`;
+  el('path', { d: bk, stroke: 'var(--ink)', 'stroke-width': 9, 'stroke-linecap': 'round' }, r);
+  el('path', { d: `M0 0L${dx} ${dy}`, stroke: col, 'stroke-width': 11, 'stroke-linecap': 'round' }, r);
+  el('path', { d: `M0 0L${dx} ${dy}`, stroke: 'var(--paper)', 'stroke-width': 5, 'stroke-dasharray': '5 6', 'stroke-dashoffset': -4 }, r);
+  el('rect', { x: -8, y: -8, width: 16, height: 16, rx: 3, fill: 'var(--ink)' }, g);
+  const open = pos === 'down' ? -90 : pos === 'left' ? 90 : -90; return { g, r, set: o => { r.style.transform = `rotate(${o ? open : 0}deg)`; } }; }
+road(`M${CX + 23} ${G0}H${RX - BW / 2 + 8}`, 3, 'var(--mid)', gates, { 'stroke-dasharray': '8 7' });
+el('text', { class: 'gl', x: (CX + 80 + RX - BW / 2) / 2, y: G0 - 12, 'text-anchor': 'middle' }, gates, 'no');
+signAt(G0, 'Will there be practical limits to intelligence?');
+armAt('right', G0, 'var(--mid)', 30).set(false); armAt('down', G0, 'var(--ink)').set(true);
 el('rect', { x: RX - BW / 2 + 10, y: G0 - 48, width: BW - 10, height: 96, rx: 14, fill: 'none', stroke: 'var(--mid)', 'stroke-width': 2.5, 'stroke-dasharray': '8 7' }, gates);
 el('text', { class: 'en', x: RX - BW / 2 + 28, y: G0 - 10, style: 'fill:var(--mid)' }, gates, 'Runaway intelligence');
 el('text', { class: 'es', x: RX - BW / 2 + 28, y: G0 + 18 }, gates, 'Not our bet: what pays off is');
 el('text', { class: 'es', x: RX - BW / 2 + 28, y: G0 + 38 }, gates, 'human-shaped, and tops out');
-const g0lab = el('text', { class: 'gl', x: CX + 34, y: G0 + DH / 2 + 40 }, gates, 'yes, mid-2031, human-shaped');
+const g0lab = el('text', { class: 'gl', x: CX - 34, y: G0 + 40, 'text-anchor': 'end' }, gates, 'yes, mid-2031, human-shaped');
 // bins
 const B = {};
 function bin(k, x, y, w, h) { const g = el('g', {}, bins);
@@ -77,18 +91,19 @@ bin('shared', CX, 1660, 380, 150);
 const sideRoads = {};
 for (const f of F) {
   for (const o of f.o) { if (o.pos === 'down') continue; const sx = o.pos === 'left' ? CX - DW / 2 : CX + DW / 2, bx = o.pos === 'left' ? LX : RX, by = BIN[o.end][1];
-    sideRoads[f.id + o.k] = road(`M${CX} ${f.y}H${bx}V${by - 2}`, 26, 'var(--road)'); }
-  el('path', { d: `M${CX} ${f.y - DH / 2}L${CX + DW / 2} ${f.y}L${CX} ${f.y + DH / 2}L${CX - DW / 2} ${f.y}Z`, fill: 'var(--paper)', 'fill-opacity': .93, stroke: 'var(--ink)', 'stroke-width': 3 }, gates);
-  const ls = wrap(f.q, 20); ls.forEach((ln, j) => el('text', { class: 'q', x: CX, y: f.y + 7 + (j - (ls.length - 1) / 2) * 25 }, gates, ln)); }
+    sideRoads[f.id + o.k] = road(`M${CX} ${f.y}H${bx}V${by - 2}`, 30, 'var(--road)'); }
+  signAt(f.y, f.q);
+  for (const o of f.o) { const a = armAt(o.pos, f.y, o.end ? `var(--${o.end})` : 'var(--ink)'); ARMS[f.id + o.k] = a; a.g.addEventListener('click', () => { tour = false; st[f.id] = o.k; drop(); }); } }
 function drawPills() { pills.textContent = '';
   for (const f of F) for (const o of f.o) { const on = st[f.id] === o.k, off = on && o.k !== 'on', w = o.lab.length * 10.6 + 30, h = 36;
-    let x, y; if (o.pos === 'down') { x = CX; y = f.y + DH / 2 + 34; } else { x = o.pos === 'left' ? (CX - DW / 2 + LX) / 2 - 8 : (CX + DW / 2 + RX) / 2 + 8; y = f.y - 32; x = Math.max(w / 2 + 12, Math.min(1068 - w / 2, x)); }
+    let x, y; if (o.pos === 'down') { x = CX + 34 + w / 2; y = f.y + 36; } else { x = o.pos === 'left' ? (CX - DW / 2 + LX) / 2 - 8 : (CX + DW / 2 + RX) / 2 + 8; y = f.y - 32; x = Math.max(w / 2 + 12, Math.min(1068 - w / 2, x)); }
+    ARMS[f.id + o.k].set(on);
     if (o.end) sideRoads[f.id + o.k].setAttribute('stroke', off ? `var(--${o.end})` : 'var(--road)'), sideRoads[f.id + o.k].setAttribute('stroke-opacity', off ? .35 : 1);
     const g = el('g', { class: 'pl' + (on ? ' on' : '') + (off ? ' off' : ''), tabindex: 0, role: 'button', 'aria-pressed': on, 'aria-label': f.q + ' ' + o.lab, style: o.end ? `--c:var(--${o.end})` : '' }, pills);
     el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: h / 2 }, g); el('text', { x, y: y + 7, 'text-anchor': 'middle' }, g, o.lab);
     const go = () => { tour = false; st[f.id] = o.k; drop(); };
     g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); } }
-el('text', { class: 'ft', x: 44, y: 1856 }, null, 'One ball = one of 100 futures in the game\u2019s own model (300 runs to 2045, shown per 100). A flipped gate raises the odds.');
+el('text', { class: 'ft', x: 44, y: 1856 }, null, 'One ball = one of 100 futures in the game\u2019s model (300 runs to 2045, per 100). A few slip past a closed gate.');
 const ft2 = el('text', { class: 'ft', x: 44, y: 1884 }, null, '');
 // model
 const plan = () => { const pl = Object.assign({}, BASE); for (const f of F) Object.assign(pl, opt(f).pl); return pl; };
@@ -97,8 +112,12 @@ let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 let balls = [], t0 = 0, raf = 0, tour = false, counts = null, capText = null;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, GAP = 34, SPD = 1.05;
 function pathFor(k, o, ph) { const f = exitOf(k), endY = f ? f.y : 1660, pts = [];
-  for (let y = 196; y <= endY; y += 8) pts.push([CX + o + 9 * Math.sin(y / 26 * Math.PI + ph) * Math.min(1, (y - 196) / 40), y]);
-  if (f) { const bx = sideX(f, k), by = BIN[k][1]; pts.push([CX + o * .3, f.y]); const n = Math.ceil(Math.abs(bx - CX) / 10); for (let i = 1; i <= n; i++) pts.push([CX + (bx - CX) * i / n, f.y + o * .3]); for (let y = f.y + 10; y <= by + 4; y += 10) pts.push([bx + o * .3, y]); }
+  const shut = F.filter(g => g.y < endY && st[g.id] !== 'on');
+  for (let y = 196; y <= endY; y += 6) { let x = CX + o + 9 * Math.sin(y / 26 * Math.PI + ph) * Math.min(1, (y - 196) / 40);
+    for (const g of shut) { const d = y - (g.y + 40); if (Math.abs(d) < 34) { const w = Math.min(1, (34 - Math.abs(d)) / 14); x = x + (CX + 16 - x) * w; } }
+    pts.push([x, y]); }
+  if (f) { const bx = sideX(f, k), by = BIN[k][1], ax = bx < CX ? CX - 68 : CX + 68, cl = opt(f).end !== k; pts.push([CX + o * .3, f.y]); const n = Math.ceil(Math.abs(bx - CX) / 8);
+    for (let i = 1; i <= n; i++) { const x = CX + (bx - CX) * i / n, d = Math.abs(x - ax), w = cl && d < 34 ? Math.min(1, (34 - d) / 14) : 0; pts.push([x, f.y + o * .3 * (1 - w) + 8 * w]); } for (let y = f.y + 10; y <= by + 4; y += 10) pts.push([bx + o * .3, y]); }
   return pts; }
 var drop = function () { cancelAnimationFrame(raf); ballG.textContent = ''; drawPills();
   counts = h100(window.GameModel.run(plan(), T)); seed = 7;
