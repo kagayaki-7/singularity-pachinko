@@ -75,15 +75,15 @@ let tour = false, counts = null;
 // ---- switches: one on/off switch beside each gate. on = the policy holds; a gate opens when its switch leaves its default ----
 const NOLIM = 50;   // "no practical intelligence limit": the model has no switch for it, so it stands in as takeover odds of NOLIM %
 const SW = [   // id, label, default, gate (question id + answer), side, y, title phrase when it leaves its default, ending
-  ['limit', 'No practical intelligence limit', false, 'limitsoff', -1, G0, 'no practical intelligence limit', 'doom'],
+  ['limit', 'No practical intelligence limit', false, 'limitsoff', -1, G0, 'there is no practical limit to intelligence', 'doom'],
   ['slow', 'U.S. and China both slow down', true, 'brakesoff', -1, 500, 'the U.S. wins the AI race', 'doom'],
   ['labs', 'Only labs can build superintelligence', true, 'labsoff', 1, 705, 'anyone can build superintelligence', 'cat'],
-  ['dna', 'Screen DNA orders', true, 'biooff', 1, 890, 'biology AI kept open', 'cat'],
-  ['work', 'Require work for UBI', false, 'jobswork', -1, 1100, 'work required for UBI', 'left'],
-  ['own', 'UBI + public ownership of AI', true, 'jobsubi', 1, 1100, 'UBI only', 'owners'],
-  ['merge', 'Jobs can require brain chips', false, 'becomemerge', -1, 1315, 'jobs that require brain chips', 'merge'],
-  ['upload', 'Fund mind uploads', false, 'becomeupload', 1, 1315, 'funded mind uploads', 'upload'],
-  ['surv', 'Mass surveillance', false, 'chargestate', 1, 1530, 'mass surveillance', 'orwell'],
+  ['dna', 'Screen DNA orders', true, 'biooff', 1, 890, 'biology AI is kept open', 'cat'],
+  ['work', 'Require work for UBI', false, 'jobswork', -1, 1100, 'UBI requires work', 'left'],
+  ['own', 'UBI + public ownership of AI', true, 'jobsubi', 1, 1100, 'UBI comes with no public ownership', 'owners'],
+  ['merge', 'Jobs can require brain chips', false, 'becomemerge', -1, 1315, 'jobs can require brain chips', 'merge'],
+  ['upload', 'Fund mind uploads', false, 'becomeupload', 1, 1315, 'mind uploads are funded', 'upload'],
+  ['surv', 'Mass surveillance', false, 'chargestate', 1, 1530, 'there is mass surveillance', 'orwell'],
   ['people', 'Humans make the final decision', true, 'chargeon', -1, 0, 'AI makes the final decision', 'zoo']];   // off = the game's "hand AI the keys" answer
 for (const r of SW) if (r[3]) r[5] = F.find(f => r[3].startsWith(f.id)).y;   // each switch sits by its own gate
 const sw = {}; for (const r of SW) sw[r[0]] = r[2];
@@ -193,15 +193,15 @@ const h100 = c => { const raw = {}, fl = {}; let s = 0; for (const k of BINS) { 
 let capText = null;
 // one title per combination: every switch left off its default is named, in board order; color = that switch's ending with the most futures
 function scenario() { const c = SW.filter(r => sw[r[0]] !== r[2] && !(r[0] === 'own' && sw.work));
-  if (!c.length) return ['Practical limits, people stay in charge', 'shared'];
+  if (!c.length) return ['What if intelligence has practical limits and humans make the final decision?', 'shared'];
   const k = c.slice().sort((a, b) => counts[b[7]] - counts[a[7]])[0][7], w = c.map(r => r[6]);
   const t = w.length === 1 ? w[0] : w.length === 2 ? w.join(' and ') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1];
-  return [t[0].toUpperCase() + t.slice(1), k]; }
+  return ['What if ' + t + '?', k]; }   // every title is a question
 const syncBel = () => { const b = Object.assign({}, bel); if (sw.limit) b.pControl = Math.max(NOLIM, b.pControl || 0); window.GameModel.setBel(b); };
 var drop = function (sync) { cancelAnimationFrame(raf); syncBel(); counts = h100(window.GameModel.run(plan(), T)); seed = 7;
   for (const [id, , def] of SW) { const b = swEl[id]; b.classList.toggle('on', sw[id]); b.classList.toggle('open', sw[id] !== def); b.setAttribute('aria-checked', sw[id]); }
   swEl.own.disabled = sw.work;   // the game has one answer for pay: work rules win
-  const [sn, sk] = scenario(); cap.textContent = sn; cap.style.color = `var(--${sk})`; cap.style.fontSize = (sn.length <= 36 ? 50 : sn.length <= 62 ? 40 : 32) + 'px';
+  const [sn, sk] = scenario(); cap.textContent = sn; cap.style.color = `var(--${sk})`; cap.style.fontSize = (sn.length <= 36 ? 50 : sn.length <= 62 ? 40 : sn.length <= 110 ? 32 : sn.length <= 170 ? 26 : 21) + 'px';
   for (const k of BINS) { landed[k] = 0; if (plaques[k]) { plaques[k].c.textContent = '0'; plaques[k].el.classList.toggle('dim', !counts[k]); } }
   // how many futures each gate catches: Catastrophe's go through whichever of its two gates is open
   const n = { catA: !sw.labs ? (!sw.dna ? Math.floor(counts.cat / 2) : counts.cat) : 0, doomA: sw.limit ? (!sw.slow ? Math.floor(counts.doom / 2) : counts.doom) : 0 }; n.catB = counts.cat - n.catA; n.doomB = counts.doom - n.doomA;
