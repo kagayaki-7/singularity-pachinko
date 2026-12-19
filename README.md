@@ -2,7 +2,7 @@
 
 Drop 100 futures through the [Singularity Game](https://kagayaki-7.github.io/singularity-game/) and see where they land in 2045.
 
-Each ball is one simulated future. The balls fall down a pegged chute with real physics (three.js). Every gate has a button beside it: no practical intelligence limit, U.S. and China agree to slow down, regulate labs, screen DNA orders, require work for UBI, UBI + public ownership, allow merging with AI, allow uploads, guarantee safety through surveillance, and put AI in charge. A filled button is on. Flip one (or tap its gate) and that gate swings into the stream as far as the odds say; the futures it catches roll off to one of nine endings, from Doom to Utopia. Zoo is the tray at the bottom. The title names every button you moved off its default, so each combination has its own name.
+Each ball is one simulated future. The balls fall down a pegged chute with real physics (three.js). Every gate has a button beside it: no practical intelligence limit, U.S. and China agree to slow down, regulate labs, screen DNA orders, require work for UBI, UBI + public ownership, allow merging with AI, allow uploads, guarantee safety through surveillance, and people stay in charge (turn it off and AI takes over). A filled button is on. Flip one (or tap its gate) and that gate swings into the stream as far as the odds say; the futures it catches roll off to one of nine endings, from Doom to Utopia. Zoo is the tray at the bottom. The title names every button you moved off its default, so each combination has its own name.
 
 **Live:** https://kagayaki-7.github.io/singularity-pachinko/
 

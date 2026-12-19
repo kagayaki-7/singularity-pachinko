@@ -84,12 +84,12 @@ const SW = [   // id, label, default, gate (question id + answer), side, y, titl
   ['merge', 'Allow merging with AI', false, 'becomemerge', -1, 1315, 'merging with AI', 'merge'],
   ['upload', 'Allow uploads', false, 'becomeupload', 1, 1315, 'uploads', 'upload'],
   ['surv', 'Guarantee safety through surveillance', false, 'chargestate', 1, 1530, 'safety through surveillance', 'orwell'],
-  ['ai', 'Put AI in charge', false, null, 1, END + 135, 'AI in charge', 'zoo']];
+  ['people', 'People stay in charge', true, 'chargeon', -1, 0, 'AI in charge', 'zoo']];   // off = the game's "hand AI the keys" answer
 for (const r of SW) if (r[3]) r[5] = F.find(f => r[3].startsWith(f.id)).y;   // each switch sits by its own gate
 const sw = {}; for (const r of SW) sw[r[0]] = r[2];
 const swEl = {}, plaques = {};
 for (const [id, lab, def, gk, side, y, , end] of SW) { const b = h('button', 'tg' + (side < 0 ? ' l' : ''), null, ov); b.type = 'button'; b.setAttribute('role', 'switch'); b.style.setProperty('--c', `var(--${end})`);
-  if (side < 0) { b.style.right = (BW - (id === 'slow' ? 400 : 436)) + 'px'; b.style.top = ((y - 44) * COSP) + 'px'; } else at(b, id === 'ai' ? 700 : 645, y - 44);
+  if (side < 0) { b.style.right = (BW - (id === 'slow' ? 420 : 440)) + 'px'; b.style.top = ((y - 50) * COSP) + 'px'; } else at(b, 640, y - 50);
   h('span', null, lab, b); b.onclick = () => { tour = false; sw[id] = !sw[id]; drop(); }; swEl[id] = b; }
 // every gate bar is a button too: tap the gate itself to flip its switch
 const hit = (xw, sd, y, lab, fn) => { const b = at(h('button', 'hit'), sd < 0 ? xw - 44 : xw - 34, y - LB - 6, 78); b.type = 'button'; b.tabIndex = -1; b.style.height = ((LB + 18) * COSP) + 'px'; b.setAttribute('aria-label', lab); b.onclick = fn; };
@@ -188,7 +188,7 @@ function frame(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = t
 const PL = { slow: { '2027': 'accel', '2028': 'dominate', '2029.5': 'shield', '2028.75': 'deny' }, labs: { '2028.5': 'open' }, dna: { '2027.75': 'bioopen' } };
 const plan = () => { const pl = Object.assign({}, BASE); for (const k in PL) if (!sw[k]) Object.assign(pl, PL[k]);
   if (sw.work) pl['2031'] = 'workreq'; else if (!sw.own) pl['2031'] = 'ubi'; if (sw.merge) pl['2032'] = 'merge'; if (sw.upload) pl['2032.5'] = 'upload';
-  if (sw.surv) Object.assign(pl, { '2029': 'race', '2031.5': 'surveil' }); if (sw.ai) pl['2030'] = 'handover'; return pl; };
+  if (sw.surv) Object.assign(pl, { '2029': 'race', '2031.5': 'surveil' }); if (!sw.people) pl['2030'] = 'handover'; return pl; };
 const h100 = c => { const raw = {}, fl = {}; let s = 0; for (const k of BINS) { raw[k] = (c[k] || 0) / 3; fl[k] = Math.floor(raw[k]); s += fl[k]; } BINS.slice().sort((a, b) => (raw[b] - fl[b]) - (raw[a] - fl[a])).slice(0, 100 - s).forEach(k => fl[k]++); return fl; };
 let capText = null;
 // one title per combination: every switch left off its default is named, in board order; color = that switch's ending with the most futures
@@ -216,7 +216,7 @@ var drop = function (sync) { cancelAnimationFrame(raf); syncBel(); counts = h100
   if (sync || matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < 240 * 30 && (balls.some(b => !b.sleep) || i < 480); i++) step(); paint(); return; }
   last = performance.now(); raf = requestAnimationFrame(frame); };
 // the tour: flip gates one after another, as in the video
-const TOUR = [{ ai: true }, {}, { limit: true }, { slow: false, labs: false, dna: false }, { work: true }, { own: false }, { merge: true }, { surv: true }, { upload: true }];
+const TOUR = [{ people: false }, {}, { limit: true }, { slow: false, labs: false, dna: false }, { work: true }, { own: false }, { merge: true }, { surv: true }, { upload: true }];
 let ti = 0;
 const resetSw = () => { for (const r of SW) sw[r[0]] = r[2]; };
 function setTour(i) { resetSw(); Object.assign(sw, TOUR[i]); drop(); }
