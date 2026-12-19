@@ -35,10 +35,13 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 .seg:first-child{border-top:0}.seg.alt{border-left:5px solid var(--c)}.seg i{font-style:normal;color:var(--c);font-size:13px}
 .seg:hover,.seg:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--c)}
 .seg.on{background:var(--c);color:var(--paper)}.seg.on i{color:var(--paper)}
-#ov .tg{position:absolute;border:2.5px solid var(--grey);background:var(--paper);color:var(--ink);border-radius:999px;font:inherit;font-size:20px;line-height:25px;font-weight:700;padding:5px 16px;cursor:pointer;white-space:nowrap}
-#ov .tg.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-#ov .tg.open{border-color:var(--c);color:var(--c)}#ov .tg.open.on{background:var(--c);color:var(--paper)}
-#ov .tg:hover,#ov .tg:focus-visible{outline:none;box-shadow:0 0 0 2px var(--c)}
+#ov .tg{position:absolute;display:flex;align-items:center;gap:9px;border:2.5px dashed var(--grey);background:var(--paper);color:var(--grey);border-radius:999px;font:inherit;font-size:19px;line-height:24px;font-weight:700;padding:4px 14px 4px 5px;cursor:pointer;white-space:nowrap}
+#ov .tg::before{content:'';flex:none;width:14px;height:14px;margin-left:5px;border-radius:50%;border:2.5px solid var(--grey);box-sizing:border-box}
+#ov .tg.open:not(.on)::before{border-color:var(--c)}
+#ov .tg.on{border:2.5px solid var(--ink);background:var(--ink);color:var(--paper)}
+#ov .tg.on::before{background:var(--paper);border-color:var(--paper)}
+#ov .tg.on.open{background:var(--c);border-color:var(--c)}
+#ov .tg:hover,#ov .tg:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
 #ov .tg:disabled{opacity:.35;cursor:default}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .pill.on{background:var(--c);border-color:var(--c);color:var(--paper)}
@@ -70,7 +73,7 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 <div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="ov"><p id="cap" aria-live="polite"></p></div></div>
 <div id="bar"><button type="button" id="again" class="pri">Drop again</button><button type="button" id="reset">Reset gates</button><button type="button" id="tour">Play the tour</button></div>
 </div></div>
-<p class="notes">Tap a button, or its gate, to switch it on (filled) or off (outlined), or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The game's model has no switch for "no limits", so that answer is a stand-in: it sets the chance that AI takes over to 50% instead of the game's 5%. That number is our guess, not a measurement. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
+<p class="notes">Tap a button, or its gate, to switch it on (filled, solid dot) or off (dashed outline, hollow dot), or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The game's model has no switch for "no limits", so that answer is a stand-in: it sets the chance that AI takes over to 50% instead of the game's 5%. That number is our guess, not a measurement. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
 </main>
 <script src="three.min.js"></script>
 <script src="model.js"></script>
