@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Singularity Game pachinko: where 100 futures land</title>
+<meta name="description" content="Drop 100 futures through the Singularity Game. Flip the gates, set your own assumptions about AI, and share your board.">
+<style>
+:root{--paper:#fffff8;--ink:#111;--grey:#6b6b66;--light:#d6d4c8;--road:#e9dfc6;--peg:#cfc8b4;--accent:#a4161a;
+--shared:#2f6f6c;--zoo:#b5862a;--merge:#3f6fa8;--upload:#2f8fa0;--owners:#77756c;--left:#111;--orwell:#6f5a9c;--cat:#c46a5d;--doom:#a4161a;--mid:#8d8b82}
+:root[data-theme=dark]{--paper:#151513;--ink:#e8e6df;--grey:#9a9890;--light:#45443f;--road:#2f2b22;--peg:#55524a;--accent:#f0686b;
+--shared:#7dbab4;--zoo:#d9b45a;--merge:#7fa6d9;--upload:#5fc0cf;--owners:#9a988f;--left:#e8e6df;--orwell:#9d8ad0;--cat:#d98a7e;--doom:#f0686b;--mid:#9a988f;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#151513;--ink:#e8e6df;--grey:#9a9890;--light:#45443f;--road:#2f2b22;--peg:#55524a;--accent:#f0686b;
+--shared:#7dbab4;--zoo:#d9b45a;--merge:#7fa6d9;--upload:#5fc0cf;--owners:#9a988f;--left:#e8e6df;--orwell:#9d8ad0;--cat:#d98a7e;--doom:#f0686b;--mid:#9a988f;color-scheme:dark}}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
+#wrap{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:22px;align-items:start}
+#board{max-width:760px}
+#as{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding:4px 6px 10px 2px}
+#as summary{font-size:20px;font-weight:800;cursor:pointer;list-style:none;padding:6px 0}#as summary::-webkit-details-marker{display:none}
+#as summary::after{content:' \25BE';color:var(--grey)}#as details:not([open]) summary::after{content:' \25B8'}
+#as h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin:14px 0 4px}
+.sl{margin:0 0 12px}.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:650;line-height:1.25}
+.sl output{font-weight:800;white-space:nowrap}.sl output.chg{color:var(--accent)}
+.sl input{width:100%;margin:6px 0 2px;accent-color:var(--ink);min-height:28px}
+.sl p{margin:0;font-size:12.5px;line-height:1.35;color:var(--grey)}
+.abtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.abtn button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;min-height:40px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+#copied{font-size:13px;color:var(--grey);min-height:1.2em;margin:4px 0 0}
+@media(max-width:860px){#wrap{grid-template-columns:minmax(0,1fr)}#as{position:static;max-height:none;overflow:visible}#board{max-width:none}}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font-family:inherit}
+.t1{font-size:46px;font-weight:800}.t2{font-size:23px;font-style:italic;fill:var(--grey)!important}
+.cap{font-size:28px;font-weight:800;text-anchor:middle}
+.q{font-size:21px;font-weight:700;text-anchor:middle;pointer-events:none}
+.gl{font-size:18px;font-weight:700;fill:var(--grey)!important}
+.en{font-size:24px;font-weight:800}.ec{font-size:24px;font-weight:800;text-anchor:end}.es{font-size:16px;fill:var(--grey)!important}
+.ft{font-size:17px;fill:var(--grey)!important}
+.pl{cursor:pointer}.pl rect{fill:var(--paper);stroke:var(--grey);stroke-width:2}.pl text{font-size:19px;font-weight:700;pointer-events:none}
+.pl:hover rect,.pl:focus-visible rect{stroke:var(--ink);stroke-width:3}.pl:focus{outline:none}
+.pl.on rect{fill:var(--ink);stroke:var(--ink)}.pl.on text{fill:var(--paper)}
+.pl.on.off rect{fill:var(--c);stroke:var(--c)}
+#bar{display:flex;gap:8px;justify-content:center;margin:8px 0}
+#bar button{font:inherit;font-size:15px;font-weight:700;padding:9px 16px;min-height:42px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+#bar button.pri{background:var(--ink);color:var(--paper)}
+.notes{color:var(--grey);font-size:14px;margin:6px 8px}
+</style></head><body><main>
+<div id="wrap"><aside id="as"><details id="det" open><summary>Your assumptions</summary><div id="sls"></div><div class="abtn"><button type="button" id="areset">Back to ours</button><button type="button" id="share">Copy link</button></div><p id="copied" aria-live="polite"></p></details></aside><div id="board">
+<svg id="b" viewBox="0 0 1080 1920" role="group" aria-label="Pachinko board of the Singularity Game: 100 futures fall through six gates into nine endings"></svg>
+<div id="bar"><button type="button" id="again" class="pri">Drop again</button><button type="button" id="reset">All gates on</button><button type="button" id="tour">Play the tour</button></div>
+</div></div>
+<p class="notes">Tap an answer on any gate to flip it, or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A flipped gate raises the odds of its ending; it doesn't make it certain. The top gate follows your practical-limit year. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/" style="color:var(--accent)">Play the Singularity Game</a>.</p>
+</main>
+<script src="model.js"></script>
+<script src="pachinko.js"></script></body></html>
