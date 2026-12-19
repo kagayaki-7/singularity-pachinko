@@ -20,21 +20,32 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 #ov button{pointer-events:auto;font:inherit;cursor:pointer}
 #ov h1{left:44px;top:14px;margin:0;font-size:46px;line-height:1.1;font-weight:800;white-space:nowrap}
 #ov .sub{left:44px;top:74px;margin:0;font-size:23px;font-style:italic;color:var(--grey);white-space:nowrap}
-#cap{left:0;width:1080px;top:118px;margin:0;text-align:center;font-size:28px;font-weight:800;white-space:nowrap}
-.sign{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:7px 6px 8px;text-align:center}
-.sign .q{font-size:18px;line-height:22px;font-weight:800}
+#cap{left:40px;width:1000px;top:40px;height:118px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:50px;line-height:1.1;font-weight:800;text-wrap:balance}
+.sign{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:6px 6px 6px;text-align:center}
+.sign .q{font-size:16px;line-height:19px;font-weight:800}
 .sign .fixed{font-size:14px;line-height:17px;color:var(--grey);font-weight:700;margin-top:4px}
 .chip,.pill{border:2px solid var(--grey);background:var(--paper);color:var(--ink);border-radius:999px;font-weight:700;white-space:nowrap}
 .chip{font-size:13.5px;line-height:17px;padding:3px 8px;margin-top:6px;max-width:100%;white-space:nowrap;border-radius:14px}
 .pill{font-size:19px;line-height:24px;padding:4px 14px}
 .chip:hover,.pill:hover,.chip:focus-visible,.pill:focus-visible{border-color:var(--ink);outline:none;box-shadow:0 0 0 2px var(--ink)}
-.chip.long{font-size:12px;padding:3px 5px;letter-spacing:-.2px}
+.chip.long{font-size:11.5px;padding:3px 4px;letter-spacing:-.3px}
+.hit{position:absolute;background:none;border:0;padding:0;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}.hit:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.sw{display:flex;flex-direction:column;margin-top:5px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;text-align:left}
+.seg{--c:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:4px;border:0;border-top:1.5px solid var(--grey);background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;line-height:15px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;text-align:left;padding:2px 6px;cursor:pointer}
+.seg:first-child{border-top:0}.seg.alt{border-left:5px solid var(--c)}.seg i{font-style:normal;color:var(--c);font-size:13px}
+.seg:hover,.seg:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--c)}
+.seg.on{background:var(--c);color:var(--paper)}.seg.on i{color:var(--paper)}
+.tg{position:absolute;border:2px solid var(--grey);background:var(--paper);color:var(--ink);border-radius:999px;font:inherit;font-size:17px;line-height:22px;font-weight:700;padding:4px 14px;cursor:pointer;white-space:nowrap}
+.tg.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tg.open{border-color:var(--c);color:var(--c)}.tg.open.on{background:var(--c);color:var(--paper)}
+.tg:hover,.tg:focus-visible{outline:none;box-shadow:0 0 0 2px var(--c)}
+.tg:disabled{opacity:.35;cursor:default}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .pill.on{background:var(--c);border-color:var(--c);color:var(--paper)}
-.plq{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:8px;align-items:center;color:var(--c)}.plq.dim{opacity:.45}
-.plq i{width:30px;height:30px;grid-row:1/3;align-self:start;margin-top:2px}.plq svg{width:30px;height:30px;display:block}
-.plq b{font-size:22px;line-height:26px;font-weight:800;white-space:nowrap}.plq.long b{font-size:18px}.plq span{grid-column:2/4;font-size:14px;line-height:17px;color:var(--grey);white-space:nowrap}
-.plq em{font-style:normal;font-size:24px;line-height:26px;font-weight:800}
+.plq{display:flex;justify-content:center;align-items:center;gap:7px;color:var(--c)}.plq.dim,.cnt.dim{opacity:.45}
+.plq i{width:26px;height:26px;flex:none}.plq svg{width:26px;height:26px;display:block}
+.plq b{font-size:22px;line-height:28px;font-weight:800;white-space:nowrap}
+.cnt{text-align:center;color:var(--c);font-size:30px;line-height:34px;font-weight:800}
 .runaway{border:2.5px dashed var(--mid);border-radius:12px;padding:8px 14px;line-height:1.25}.runaway b{display:block;font-size:22px;color:var(--mid)}.runaway span{font-size:15px;color:var(--grey)}
 .no{font-size:17px;font-weight:700;color:var(--grey)}
 .ft{font-size:16px;color:var(--grey);white-space:nowrap}
@@ -50,14 +61,16 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 .abtn button,#bar button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;min-height:42px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 #bar button.pri{background:var(--ink);color:var(--paper)}
 #copied{font-size:13px;color:var(--grey);min-height:1.2em;margin:4px 0 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .notes{color:var(--grey);font-size:14px;margin:10px 8px}.notes a{color:var(--accent)}
 @media(max-width:860px){#wrap{grid-template-columns:minmax(0,1fr)}#as{position:static;max-height:none;overflow:visible}#board{max-width:none}}
 </style></head><body><main>
 <div id="wrap"><aside id="as"><details id="det" open><summary>Your assumptions</summary><div id="sls"></div><div class="abtn"><button type="button" id="areset">Back to ours</button><button type="button" id="share">Copy link</button></div><p id="copied" aria-live="polite"></p></details></aside><div id="board">
-<div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="ov"><h1>Where 100 futures land</h1><p class="sub">Each ball is one future in the Singularity Game. Swing a gate, send them another way.</p><p id="cap" aria-live="polite"></p></div></div>
+<h1 class="vh">Where 100 futures land: Singularity Game pachinko</h1>
+<div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="ov"><p id="cap" aria-live="polite"></p></div></div>
 <div id="bar"><button type="button" id="again" class="pri">Drop again</button><button type="button" id="reset">Reset gates</button><button type="button" id="tour">Play the tour</button></div>
 </div></div>
-<p class="notes">Tap an answer to swing its gate, or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The top gate follows your practical-limit year. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
+<p class="notes">Tap a button, or its gate, to switch it on (filled) or off (outlined), or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The game's model has no switch for "no limits", so that answer is a stand-in: it sets the chance that AI takes over to 50% instead of the game's 5%. That number is our guess, not a measurement. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
 </main>
 <script src="three.min.js"></script>
 <script src="model.js"></script>

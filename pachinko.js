@@ -9,54 +9,54 @@ const T = ['2027','2027.5','2027.75','2028','2028.5','2028.75','2029','2029.5','
 const BASE = {'2027':'pace','2027.5':'license','2027.75':'dnascreen','2028':'pass','2028.5':'hold','2028.75':'rights','2029':'curb','2029.5':'liable','2029.75':'wbuild','2030':'human','2030.5':'pass','2030.75':'loyal','2031':'social','2031.5':'defend','2031.75':'rfree','2032':'mchoice','2032.5':'pass'};
 const NAME = { shared: 'Utopia', zoo: 'Zoo', merge: 'The merge', upload: 'Pantheon', owners: 'Technofeudalism', left: 'Underclass', orwell: 'Orwell', cat: 'Catastrophe', doom: 'Doom' };
 const GIST = { doom: 'AI takes over', cat: 'Pandemic or war', zoo: 'Fed, comfy, powerless', orwell: 'Watched, ruled from above', left: 'No work, so no pay', owners: 'AI owners hold everything', merge: 'Brains wired to AI', upload: 'Minds run as software', shared: 'Abundance, people still in charge' };
-const BINS = ['doom', 'cat', 'orwell', 'left', 'owners', 'zoo', 'merge', 'upload', 'shared'];
+const BINS = ['doom', 'cat', 'orwell', 'left', 'owners', 'zoo', 'merge', 'upload', 'shared'], BOT = 'zoo';   // BOT: the ending at the bottom of the chute
 // the questions; each answer keeps the futures in the chute (down) or opens a gate to an ending, and maps to the game's own answers
 const F = [
-  { id: 'brakes', y: 500, q: 'Keep brakes on the race with China?', o: [
-    { k: 'on', lab: 'Brakes on', pos: 'down', pl: {} },
-    { k: 'off', lab: 'No brakes', pos: 'left', end: 'doom', pl: { '2027': 'accel', '2028': 'dominate', '2029.5': 'shield', '2028.75': 'deny' } }] },
-  { id: 'labs', y: 705, q: 'Keep the best AI with checked labs?', o: [
+  { id: 'limits', y: 345, q: '', o: [{ k: 'on', lab: '', pos: 'down', pl: {} }, { k: 'off', lab: 'No limits', pos: 'left', end: 'doom', pl: {} }] },
+  { id: 'labs', y: 345, q: 'Keep the best AI with checked labs?', o: [
     { k: 'on', lab: 'Checked labs', pos: 'down', pl: {} },
     { k: 'off', lab: 'Anyone runs it', pos: 'right', end: 'cat', pl: { '2028.5': 'open' } }] },
-  { id: 'bio', y: 890, q: 'Are there biological safeguards?', o: [
+  { id: 'brakes', y: 515, q: 'Keep brakes on the race with China?', o: [
+    { k: 'on', lab: 'Brakes on', pos: 'down', pl: {} },
+    { k: 'off', lab: 'No brakes', pos: 'left', end: 'doom', pl: { '2027': 'accel', '2028': 'dominate', '2029.5': 'shield', '2028.75': 'deny' } }] },
+  { id: 'bio', y: 515, q: 'Are there biological safeguards?', o: [
     { k: 'on', lab: 'Screen DNA orders', pos: 'down', pl: {} },
     { k: 'off', lab: 'Open science', pos: 'right', end: 'cat', pl: { '2027.75': 'bioopen' } }] },
-  { id: 'charge', y: 1100, q: 'Who is in charge?', o: [
-    { k: 'on', lab: 'People', pos: 'down', pl: {} },
-    { k: 'ai', lab: 'AI', pos: 'left', end: 'zoo', pl: { '2030': 'handover' } },
-    { k: 'state', lab: 'Surveillance state', pos: 'right', end: 'orwell', pl: { '2029': 'race', '2031.5': 'surveil' } }] },
-  { id: 'jobs', y: 1315, q: 'The jobs go. How do people get paid?', o: [
+  { id: 'jobs', y: 770, q: 'The jobs go. How do people get paid?', o: [
     { k: 'on', lab: 'Checks + a share', pos: 'down', pl: {} },
     { k: 'work', lab: 'Only if they work', pos: 'left', end: 'left', pl: { '2031': 'workreq' } },
     { k: 'ubi', lab: 'Checks, no share', pos: 'right', end: 'owners', pl: { '2031': 'ubi' } }] },
-  { id: 'become', y: 1530, q: 'What do people become?', o: [
+  { id: 'become', y: 1015, q: 'What do people become?', o: [
     { k: 'on', lab: 'Stay human', pos: 'down', pl: {} },
     { k: 'merge', lab: 'Merge with AI', pos: 'left', end: 'merge', pl: { '2032': 'merge' } },
-    { k: 'upload', lab: 'Upload', pos: 'right', end: 'upload', pl: { '2032.5': 'upload' } }] }];
-const st = {}; for (const f of F) st[f.id] = 'on';
-const opt = f => f.o.find(x => x.k === st[f.id]);
+    { k: 'upload', lab: 'Upload', pos: 'right', end: 'upload', pl: { '2032.5': 'upload' } }] },
+  { id: 'charge', y: 1260, q: 'Who is in charge?', o: [
+    { k: 'on', lab: 'People', pos: 'left', end: 'shared', pl: {} },
+    { k: 'ai', lab: 'AI', pos: 'down', end: 'zoo', pl: { '2030': 'handover' } },
+    { k: 'state', lab: 'Surveillance state', pos: 'right', end: 'orwell', pl: { '2029': 'race', '2031.5': 'surveil' } }] }];
+const lead = () => BINS.slice().sort((a, b) => counts[b] - counts[a])[0];
 
 // ---- board geometry (board units; x right, y down) ----
-const BW = 1080, BH = 1920, CX = 540, CW = 110, XL = CX - CW / 2, XR = CX + CW / 2, R = 6.5, LB = 104;
+const BW = 1080, BH = 1660, CX = 540, CW = 110, XL = CX - CW / 2, XR = CX + CW / 2, R = 6.5, LB = 104;
 const PITCH = 22 * Math.PI / 180, COSP = Math.cos(PITCH), SINP = Math.sin(PITCH), VH = BH * COSP;
-const TOP = 236, END = 1640, TRAYW = 240, OUTL = 50, OUTR = 1030, INL = OUTL + TRAYW, INR = OUTR - TRAYW;
-const G0 = 350;   // the fixed top gate: practical limits to intelligence
+const TOP = 236, END = 1370, TRAYW = 240, OUTL = 50, OUTR = 1030, INL = OUTL + TRAYW, INR = OUTR - TRAYW;
+const G0 = 345;   // the fixed top gate: practical limits to intelligence
 // one gate per side lane. key = what a future caught here is counted as; tier = which question
 const GATES = [];
 F.forEach((f, ti) => f.o.forEach(o => { if (o.pos === 'down') return; const s = o.pos === 'left' ? -1 : 1;
-  GATES.push({ f, o, tier: ti, s, y: f.y, xw: s < 0 ? XL : XR, end: o.end, key: f.id === 'labs' ? 'catA' : f.id === 'bio' ? 'catB' : o.end, chute: f.id === 'labs', reach: 0, cur: 0, n: 0 }); }));
+  GATES.push({ f, o, tier: ti, s, y: f.y, xw: s < 0 ? XL : XR, end: o.end, key: f.id === 'labs' ? 'catA' : f.id === 'bio' ? 'catB' : f.id === 'limits' ? 'doomA' : f.id === 'brakes' ? 'doomB' : o.end, chute: f.id === 'labs' || f.id === 'limits', reach: 0, cur: 0, n: 0 }); }));
 const SEG = [];   // static walls: [ax, ay, bx, by, color key, only-for-gate, not-for-gate, invisible]
 const seg = (ax, ay, bx, by, c, o) => SEG.push(Object.assign({ ax, ay, bx, by, c: c || 'ink' }, o || {}));
 // hopper and chute walls, with a gap above each gate's hinge
 seg(XL - 44, 190, XL, TOP); seg(XR + 44, 190, XR, TOP);
 for (const s of [-1, 1]) { const xw = s < 0 ? XL : XR; let y = TOP; for (const g of GATES.filter(g => g.s === s)) { seg(xw, y, xw, g.y - LB); y = g.y; } seg(xw, y, xw, END); }
-const UT = { x0: CX - 130, x1: CX + 130, top: END + 36, floor: 1800 };
-seg(XL, END, UT.x0, UT.top, 'shared'); seg(XR, END, UT.x1, UT.top, 'shared'); seg(UT.x0, UT.top, UT.x0, UT.floor, 'shared'); seg(UT.x1, UT.top, UT.x1, UT.floor, 'shared'); seg(UT.x0, UT.floor, UT.x1, UT.floor, 'shared');
+const UT = { x0: CX - 130, x1: CX + 130, top: END + 36, floor: END + 160 };
+seg(XL, END, UT.x0, UT.top, BOT); seg(XR, END, UT.x1, UT.top, BOT); seg(UT.x0, UT.top, UT.x0, UT.floor, BOT); seg(UT.x1, UT.top, UT.x1, UT.floor, BOT); seg(UT.x0, UT.floor, UT.x1, UT.floor, BOT);
 for (const g of GATES) { const s = g.s, inn = s < 0 ? INL : INR, out = s < 0 ? OUTL : OUTR, floor = g.y + 158;
   seg(g.xw, g.y - LB, g.xw, g.y, null, { not: g, ghost: 1 });                       // the gap, closed to every future but this gate's
   seg(g.xw, g.y, g.xw - s * CW, g.y - 34, null, { only: g, ghost: 1 });             // a sure catch for this gate's futures
-  if (!g.chute && g.key !== 'catB') seg(g.xw + s * 17, g.y - LB - 8, g.xw + s * 17, g.y - 38, g.end);                // a sleeve outside the gap, so what slips through drops onto the ramp
-  if (g.chute) { seg(g.xw + 30, g.y - LB - 8, g.xw + 30, g.y + 170, g.end); continue; }
+  if (!g.chute && g.key !== 'catB' && g.key !== 'doomB') seg(g.xw + s * 17, g.y - LB - 8, g.xw + s * 17, g.y - 38, g.end);                // a sleeve outside the gap, so what slips through drops onto the ramp
+  if (g.chute) { seg(g.xw + s * 30, g.y - LB - 8, g.xw + s * 30, g.key === 'doomA' ? g.y + 40 : F.find(f => f.id === 'bio').y - 15, g.end); continue; }   // a chute down the outside of the wall to the next tray of the same ending
   seg(g.xw, g.y, inn + s * 18, g.y + 62, g.end);
   seg(inn, g.y + 66, inn, floor, g.end); seg(out, g.y + 40, out, floor, g.end); seg(inn, floor, out, floor, g.end);
   g.tray = { x0: Math.min(inn, out), x1: Math.max(inn, out), top: g.y + 62, floor }; }
@@ -72,23 +72,37 @@ stage.style.aspectRatio = `${BW} / ${VH}`; ov.style.width = BW + 'px'; ov.style.
 const h = (tag, cls, txt, par) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; (par || ov).appendChild(e); return e; };
 const at = (e, x, y, w) => { e.style.left = x + 'px'; e.style.top = (y * COSP) + 'px'; if (w) e.style.width = w + 'px'; return e; };
 let tour = false, counts = null;
-const SIGNX = 294, SIGNW = 168;
-// the fixed top gate's sign and the lane it keeps shut
-{ const s = at(h('div', 'sign'), SIGNX, 228, SIGNW); h('div', 'q', 'Will there be practical limits to intelligence?', s); var g0lab = at(h('div', 'no', ''), XR + 20, G0 + 8);
-  const r = at(h('div', 'runaway'), 770, G0 - 100, 262); h('b', null, 'Runaway intelligence', r); h('span', null, 'Not our bet: what pays off is human-shaped, and tops out', r);
-  at(h('div', 'no', 'no'), 690, G0 - 86); }
-const chips = {}, pills = {}, plaques = {};
-for (const f of F) { const s = h('div', 'sign'); s.style.left = SIGNX + 'px'; s.style.width = SIGNW + 'px'; s.style.bottom = (VH - (f.y - 12) * COSP) + 'px'; h('div', 'q', f.q, s);
-  for (const o of f.o) { const b = h('button', o.pos === 'down' ? 'chip' + (o.lab.length > 15 ? ' long' : '') : 'pill', o.lab, o.pos === 'down' ? s : ov); b.type = 'button'; if (o.end) b.style.setProperty('--c', `var(--${o.end})`);
-    if (o.pos === 'left') { b.style.right = (BW - INL) + 'px'; b.style.top = ((f.y - 50) * COSP) + 'px'; } else if (o.pos === 'right') at(b, INR, f.y - 50);
-    b.onclick = () => { tour = false; st[f.id] = st[f.id] === o.k ? 'on' : o.k; drop(); }; (o.pos === 'down' ? chips : pills)[f.id + o.k] = b; } }
-function plaque(k, x, y, w, right) { const p = at(h('div', 'plq' + (NAME[k].length > 12 ? ' long' : '')), x, y, w); p.style.setProperty('--c', `var(--${k})`);
-  const i = h('i', null, null, p); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
-  h('b', null, NAME[k], p); plaques[k] = { el: p, c: h('em', null, '0', p) }; h('span', null, GIST[k], p); }
-for (const g of GATES) if (g.tray) plaque(g.end, g.s < 0 ? OUTL + 4 : INR + 6, g.y - 6, TRAYW - 12, g.s > 0);
-plaque('shared', UT.x0 - 60, UT.floor + 4, UT.x1 - UT.x0 + 120);
-const ft1 = at(h('div', 'ft', 'One ball = one of 100 futures in the game\u2019s model (300 runs to 2045, per 100). Each gate swings out as far as its ending\u2019s odds.'), 44, 1866, 1000);
-const ft2 = at(h('div', 'ft', ''), 44, 1892, 1000);
+// ---- switches: one on/off switch beside each gate. on = the policy holds; a gate opens when its switch leaves its default ----
+const NOLIM = 50;   // "no practical intelligence limit": the model has no switch for it, so it stands in as takeover odds of NOLIM %
+const SW = [   // id, label, default, gate (question id + answer), side, y, title phrase when it leaves its default, ending
+  ['limit', 'No practical intelligence limit', false, 'limitsoff', -1, G0, 'no practical intelligence limit', 'doom'],
+  ['slow', 'U.S. and China agree to slow down', true, 'brakesoff', -1, 500, 'no U.S.\u2013China slowdown', 'doom'],
+  ['labs', 'Regulate labs', true, 'labsoff', 1, 705, 'fully open AI', 'cat'],
+  ['dna', 'Screen DNA orders', true, 'biooff', 1, 890, 'no DNA screening', 'cat'],
+  ['work', 'Require work for UBI', false, 'jobswork', -1, 1100, 'work required for UBI', 'left'],
+  ['own', 'UBI + Public Ownership', true, 'jobsubi', 1, 1100, 'UBI without public ownership', 'owners'],
+  ['merge', 'Allow merging with AI', false, 'becomemerge', -1, 1315, 'merging with AI', 'merge'],
+  ['upload', 'Allow uploads', false, 'becomeupload', 1, 1315, 'uploads', 'upload'],
+  ['surv', 'Guarantee safety through surveillance', false, 'chargestate', 1, 1530, 'safety through surveillance', 'orwell'],
+  ['ai', 'Put AI in charge', false, null, 1, END + 135, 'AI in charge', 'zoo']];
+for (const r of SW) if (r[3]) r[5] = F.find(f => r[3].startsWith(f.id)).y;   // each switch sits by its own gate
+const sw = {}; for (const r of SW) sw[r[0]] = r[2];
+const swEl = {}, plaques = {};
+for (const [id, lab, def, gk, side, y, , end] of SW) { const b = h('button', 'tg' + (side < 0 ? ' l' : ''), null, ov); b.type = 'button'; b.setAttribute('role', 'switch'); b.style.setProperty('--c', `var(--${end})`);
+  if (side < 0) { b.style.right = (BW - (id === 'slow' ? 400 : 436)) + 'px'; b.style.top = ((y - 44) * COSP) + 'px'; } else at(b, id === 'ai' ? 700 : 645, y - 44);
+  h('span', null, lab, b); b.onclick = () => { tour = false; sw[id] = !sw[id]; drop(); }; swEl[id] = b; }
+// every gate bar is a button too: tap the gate itself to flip its switch
+const hit = (xw, sd, y, lab, fn) => { const b = at(h('button', 'hit'), sd < 0 ? xw - 44 : xw - 34, y - LB - 6, 78); b.type = 'button'; b.tabIndex = -1; b.style.height = ((LB + 18) * COSP) + 'px'; b.setAttribute('aria-label', lab); b.onclick = fn; };
+for (const g of GATES) { const r = SW.find(r => r[3] === g.f.id + g.o.k); if (r) hit(g.xw, g.s, g.y, r[1], () => swEl[r[0]].click()); }
+// every tray reads the same way: how many balls above it, the ending's name under it
+function plaque(k, t, cx, cy) { const nm = at(h('div', 'plq'), t.x0 - 30, t.floor + 6, t.x1 - t.x0 + 60), c = at(h('div', 'cnt', '0'), cx - 60, cy, 120);
+  for (const e of [nm, c]) e.style.setProperty('--c', `var(--${k})`);
+  const i = h('i', null, null, nm); i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+  h('b', null, NAME[k], nm); nm.title = GIST[k]; plaques[k] = { el: { classList: { toggle: (n, v) => { nm.classList.toggle(n, v); c.classList.toggle(n, v); } } }, c }; }
+for (const g of GATES) if (g.tray) plaque(g.end, g.tray, (g.tray.x0 + g.tray.x1) / 2, g.y + 14);
+plaque(BOT, UT, UT.x0 - 45, UT.top - 44);   // Zoo's count sits above its tray's left rim, outside the funnel
+const ft1 = at(h('div', 'ft', 'One ball = one of 100 futures in the game\u2019s model (300 runs to 2045, per 100). Each gate swings out as far as its ending\u2019s odds.'), 44, UT.floor + 66, 1000);
+const ft2 = at(h('div', 'ft', ''), 44, UT.floor + 92, 1000);
 
 // ---- three.js scene: an orthographic camera tipped back, so board (x, y) lands at screen (x, y cos pitch) and the labels above line up ----
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true });
@@ -107,15 +121,13 @@ flat(XL, 190, XR, END + 36, 'road');
 function bar(ax, ay, bx, by, k, th, zh) { const len = Math.hypot(bx - ax, by - ay), m = new THREE.Mesh(new THREE.BoxGeometry(len + th, th, zh), mat(k)); m.position.set((ax + bx) / 2, -(ay + by) / 2, zh / 2); m.rotation.z = -Math.atan2(by - ay, bx - ax); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
 for (const s of SEG) if (!s.ghost) bar(s.ax, s.ay, s.bx, s.by, s.c, 4, 15);
 for (const g of GATES) if (g.tray) flat(g.tray.x0, g.tray.top + 24, g.tray.x1, g.tray.floor, 't-' + g.end);
-flat(UT.x0, UT.top, UT.x1, UT.floor, 't-shared');
+flat(UT.x0, UT.top, UT.x1, UT.floor, 't-' + BOT);
 { const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(PR, PR, 13, 14), mat('peg', { roughness: .35, metalness: .4 }), PEGS.length), o = new THREE.Object3D(); o.rotation.x = Math.PI / 2;
   PEGS.forEach((p, i) => { o.position.set(p[0], -p[1], 6.5); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = true; scene.add(im); }
 // the gates: a bright bar on a hinge post
 function gateMesh(x, y, k) { const piv = new THREE.Group(); piv.position.set(x, -y, 0); const b = new THREE.Mesh(new THREE.BoxGeometry(7, LB, 19), mat('g-' + k, { roughness: .4 })); b.position.set(0, LB / 2, 9.5); b.castShadow = true; piv.add(b);
   const post = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 22, 16), mat('ink')); post.rotation.x = Math.PI / 2; post.position.z = 11; post.castShadow = true; piv.add(post); scene.add(piv); return piv; }
 for (const g of GATES) g.mesh = gateMesh(g.xw, g.y, g.end);
-gateMesh(XR, G0, 'mid');
-for (let x = XR + 14; x < 760; x += 18) { FLAT.mid = FLAT.mid || new THREE.MeshBasicMaterial(); const d = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), FLAT.mid); d.position.set(x, -(G0 - 52), .5); scene.add(d); }
 const NB = 100, ballMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(R, 20, 14), new THREE.MeshStandardMaterial({ roughness: .3, metalness: .15 }), NB);
 ballMesh.castShadow = true; ballMesh.frustumCulled = false; ballMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(ballMesh);
 const COL = {}, css = k => getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim();
@@ -144,7 +156,8 @@ function step() { simT += H;
     if (!b.out) for (const g of GATES) { if (b.y < g.y - LB - 170 || b.y > g.y) continue; const dw = (b.x - g.xw) * -g.s;   // distance in from this gate's wall
       if (b.g === g) ax += -g.s * Math.max(-2400, Math.min(2400, 70 * ((b.y < g.y - Math.sqrt(LB * LB - g.cur * g.cur) ? Math.max(R + 3, g.cur * (.25 + .5 * b.u)) : -30) - dw))) - 6 * b.vx;   // its futures drift over the bar, then out      // its futures drift toward it
       else if (g.cur > 1 && dw < g.cur + R + 10) ax += -g.s * Math.min(2400, 90 * (g.cur + R + 14 - dw)) - 6 * b.vx; }      // the rest keep clear of the bar
-    b.vx += ax * H; b.vy += GRAV * H; b.x += b.vx * H; b.y += b.vy * H; }
+    b.vx += ax * H; b.vy += GRAV * H; b.x += b.vx * H; b.y += b.vy * H;
+    if (b.x > OUTR - R) { b.x = OUTR - R; b.vx = -Math.abs(b.vx) * .3; } else if (b.x < OUTL + R) { b.x = OUTL + R; b.vx = Math.abs(b.vx) * .3; } }   // nothing leaves the board sideways
   for (let it = 0; it < 2; it++) {
     for (const b of balls) { if (!b.live || b.sleep) continue;
       for (const s of SEG) { if ((s.only && s.only !== b.g) || (s.not && s.not === b.g && !b.out)) continue; if (s.only && (b.out || b.y > s.ay + 4)) continue; hitSeg(b, s.ax, s.ay, s.bx, s.by, R + 2, .3); }
@@ -160,7 +173,8 @@ function step() { simT += H;
     if (!b.out && (b.x < XL - 3 || b.x > XR + 3 || b.y > END + 20)) { b.out = true; b.col = b.end; dirty = true; }
     if (!b.in) { lastIn = simT; const t = b.g ? GATES.find(g => g.end === b.end && g.tray).tray : UT; if ((b.g ? b.out && b.y > t.top - 30 : b.y > t.top) && b.x > t.x0 && b.x < t.x1) { b.in = true; plaques[b.end].c.textContent = ++landed[b.end]; } }
     if (b.in) { if (b.vx * b.vx + b.vy * b.vy < 500) { if (++b.still > 90) { b.sleep = true; b.vx = b.vy = 0; } } else b.still = 0; }
-    if (b.y > BH + 100 || simT > 30 || simT > lastIn + 1.6) b.sleep = true; } }
+    if (!b.in) { if (b.vx * b.vx + b.vy * b.vy < 400) { if (++b.still > 90) { b.still = 0; b.taps = (b.taps || 0) + 1; if (b.taps > 2) { b.x += (b.taps % 2 ? -1 : 1) * 11; b.vy = 60; } else { b.vx += (b.u < .5 ? -1 : 1) * 160; b.vy -= 120; } } } else b.still = 0; }   // a ball balanced on a peg gets a tap
+    if (b.y > BH + 100 || simT > 30 || (b.in && simT > lastIn + 1.6)) b.sleep = true; } }
 let dirty = true, lastIn = 0; const o3 = new THREE.Object3D();
 function paint() { if (!counts) return; let i = 0;
   for (const b of balls) { if (b.live) o3.position.set(b.x, -b.y, R); else o3.position.set(-999, 0, 0); o3.updateMatrix(); ballMesh.setMatrixAt(i, o3.matrix); if (dirty) ballMesh.setColorAt(i, COL[b.col] || COL.grey); i++; }
@@ -171,35 +185,45 @@ function frame(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = t
   if (balls.some(b => !b.sleep) || GATES.some(g => g.cur !== g.reach)) raf = requestAnimationFrame(frame); else { raf = 0; if (tour) setTimeout(nextTour, 1600); } }
 
 // ---- model ----
-const plan = () => { const pl = Object.assign({}, BASE); for (const f of F) Object.assign(pl, opt(f).pl); return pl; };
+const PL = { slow: { '2027': 'accel', '2028': 'dominate', '2029.5': 'shield', '2028.75': 'deny' }, labs: { '2028.5': 'open' }, dna: { '2027.75': 'bioopen' } };
+const plan = () => { const pl = Object.assign({}, BASE); for (const k in PL) if (!sw[k]) Object.assign(pl, PL[k]);
+  if (sw.work) pl['2031'] = 'workreq'; else if (!sw.own) pl['2031'] = 'ubi'; if (sw.merge) pl['2032'] = 'merge'; if (sw.upload) pl['2032.5'] = 'upload';
+  if (sw.surv) Object.assign(pl, { '2029': 'race', '2031.5': 'surveil' }); if (sw.ai) pl['2030'] = 'handover'; return pl; };
 const h100 = c => { const raw = {}, fl = {}; let s = 0; for (const k of BINS) { raw[k] = (c[k] || 0) / 3; fl[k] = Math.floor(raw[k]); s += fl[k]; } BINS.slice().sort((a, b) => (raw[b] - fl[b]) - (raw[a] - fl[a])).slice(0, 100 - s).forEach(k => fl[k]++); return fl; };
 let capText = null;
-var drop = function (sync) { cancelAnimationFrame(raf); counts = h100(window.GameModel.run(plan(), T)); seed = 7;
-  for (const f of F) for (const o of f.o) { const on = st[f.id] === o.k, b = (o.pos === 'down' ? chips : pills)[f.id + o.k]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  const L = BINS.slice().sort((a, b) => counts[b] - counts[a])[0]; cap.textContent = capText || `Most likely: ${NAME[L]}, ${counts[L]} of 100`; cap.style.color = `var(--${L})`;
+// one title per combination: every switch left off its default is named, in board order; color = that switch's ending with the most futures
+function scenario() { const c = SW.filter(r => sw[r[0]] !== r[2] && !(r[0] === 'own' && sw.work));
+  if (!c.length) return ['Practical limits, people stay in charge', 'shared'];
+  const k = c.slice().sort((a, b) => counts[b[7]] - counts[a[7]])[0][7], w = c.map(r => r[6]);
+  const t = w.length === 1 ? w[0] : w.length === 2 ? w.join(' and ') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1];
+  return [t[0].toUpperCase() + t.slice(1), k]; }
+const syncBel = () => { const b = Object.assign({}, bel); if (sw.limit) b.pControl = Math.max(NOLIM, b.pControl || 0); window.GameModel.setBel(b); };
+var drop = function (sync) { cancelAnimationFrame(raf); syncBel(); counts = h100(window.GameModel.run(plan(), T)); seed = 7;
+  for (const [id, , def] of SW) { const b = swEl[id]; b.classList.toggle('on', sw[id]); b.classList.toggle('open', sw[id] !== def); b.setAttribute('aria-checked', sw[id]); }
+  swEl.own.disabled = sw.work;   // the game has one answer for pay: work rules win
+  const [sn, sk] = scenario(); cap.textContent = sn; cap.style.color = `var(--${sk})`; cap.style.fontSize = (sn.length <= 36 ? 50 : sn.length <= 62 ? 40 : 32) + 'px';
   for (const k of BINS) { landed[k] = 0; if (plaques[k]) { plaques[k].c.textContent = '0'; plaques[k].el.classList.toggle('dim', !counts[k]); } }
   // how many futures each gate catches: Catastrophe's go through whichever of its two gates is open
-  const n = { catA: st.labs === 'off' ? (st.bio === 'off' ? Math.floor(counts.cat / 2) : counts.cat) : 0 }; n.catB = counts.cat - n.catA;
-  let rem = 100; const tiers = F.map((f, ti) => GATES.filter(g => g.tier === ti));
+  const n = { catA: !sw.labs ? (!sw.dna ? Math.floor(counts.cat / 2) : counts.cat) : 0, doomA: sw.limit ? (!sw.slow ? Math.floor(counts.doom / 2) : counts.doom) : 0 }; n.catB = counts.cat - n.catA; n.doomB = counts.doom - n.doomA;
+  let rem = 100; const tiers = [...new Set(F.map(f => f.y))].map(y => GATES.filter(g => g.y === y));   // gates on one row share the stream
   for (const gs of tiers) { let caught = 0; for (const g of gs) { g.n = g.key in n ? n[g.key] : counts[g.end]; caught += g.n; }
     const pass = rem - caught, room = CW - (pass > 0 ? 24 : 4); let sum = 0; for (const g of gs) { g.reach = g.n ? Math.min(100, Math.max(20, CW * g.n / Math.max(1, rem))) : 0; sum += g.reach; }
     if (sum > room) { const big = gs.slice().sort((a, b) => b.reach - a.reach)[0]; big.reach = Math.max(20, big.reach - (sum - room)); } rem = pass; }
-  const ks = []; for (const g of GATES) for (let i = 0; i < g.n; i++) ks.push(g); for (let i = 0; i < counts.shared; i++) ks.push(null);
+  const ks = []; for (const g of GATES) for (let i = 0; i < g.n; i++) ks.push(g); for (let i = 0; i < counts[BOT]; i++) ks.push(null);
   for (let j = ks.length - 1; j > 0; j--) { const m = Math.floor(rnd() * (j + 1)); [ks[j], ks[m]] = [ks[m], ks[j]]; }
-  balls = ks.map((g, i) => ({ g, u: rnd(), end: g ? g.end : 'shared', t0: .45 + i * SPAWN, x: 0, y: 0, vx: 0, vy: 0, live: false, out: false, in: false, sleep: false, still: 0, col: null }));
+  balls = ks.map((g, i) => ({ g, u: rnd(), end: g ? g.end : BOT, t0: .45 + i * SPAWN, x: 0, y: 0, vx: 0, vy: 0, live: false, out: false, in: false, sleep: false, still: 0, col: null }));
   simT = 0; acc = 0; lastIn = 0; dirty = true;
   if (sync || matchMedia('(prefers-reduced-motion: reduce)').matches) { for (let i = 0; i < 240 * 30 && (balls.some(b => !b.sleep) || i < 480); i++) step(); paint(); return; }
   last = performance.now(); raf = requestAnimationFrame(frame); };
 // the tour: flip gates one after another, as in the video
-const TOUR = [['Every gate shut', {}], ['No brakes on the race', { brakes: 'off' }], ['No brakes, anyone, open science', { brakes: 'off', labs: 'off', bio: 'off' }],
-  ['AI is handed the keys', { charge: 'ai' }], ['Paid only if they work', { jobs: 'work' }], ['Checks, but no share', { jobs: 'ubi' }], ['People merge with AI', { become: 'merge' }], ['Every gate shut', {}]];
+const TOUR = [{ ai: true }, {}, { limit: true }, { slow: false, labs: false, dna: false }, { work: true }, { own: false }, { merge: true }, { surv: true }, { upload: true }];
 let ti = 0;
-function setTour(i) { for (const f of F) st[f.id] = 'on'; Object.assign(st, TOUR[i][1]); drop(); const L = BINS.slice().sort((a, b) => counts[b] - counts[a])[0], fl = BINS.filter(k => k !== 'shared' && F.some(f => opt(f).end === k));
-  const k = fl.length ? fl.sort((a, b) => counts[b] - counts[a])[0] : L; cap.textContent = `${TOUR[i][0]}: ${NAME[k]} ${counts[k]} of 100`; cap.style.color = `var(--${k})`; }
+const resetSw = () => { for (const r of SW) sw[r[0]] = r[2]; };
+function setTour(i) { resetSw(); Object.assign(sw, TOUR[i]); drop(); }
 function nextTour() { if (!tour) return; ti = (ti + 1) % TOUR.length; setTour(ti); }
-window.Board = { trace: null, setTour, TOUR, st, drop: sync => drop(sync), balls: () => balls, gates: () => GATES, busy: () => balls.some(b => !b.sleep), landed, counts: () => counts };
+window.Board = { trace: null, setTour, TOUR, sw, resetSw, drop: sync => drop(sync), balls: () => balls, gates: () => GATES, busy: () => balls.some(b => !b.sleep), landed, counts: () => counts };
 $('again').onclick = () => { tour = false; drop(); };
-$('reset').onclick = () => { tour = false; for (const f of F) st[f.id] = 'on'; drop(); };
+$('reset').onclick = () => { tour = false; resetSw(); drop(); };
 $('tour').onclick = () => { tour = true; ti = 0; setTour(0); };
 
 // ---- your assumptions: the game model's own dials, with its ranges and its notes on sources ----
@@ -215,13 +239,13 @@ for (const [hd, ks] of AK) { h('h3', null, hd, sls);
     const show = () => { const v = +inp.value; out.textContent = fmt(k, v); out.classList.toggle('chg', v !== r[1]); };
     inp.addEventListener('input', show); inp.addEventListener('change', () => { const v = +inp.value; if (v === r[1]) delete bel[k]; else bel[k] = v; apply(); });
     inputs[k] = { inp, show }; show(); } }
-function apply(noHash) { window.GameModel.setBel(Object.assign({}, bel)); const ly = bel.limitYear || PD.limitYear[1];
-  g0lab.textContent = `Yes, ${when(ly)}, human-shaped`; ft2.textContent = (Object.keys(bel).length ? 'Your assumptions, the game\u2019s model.' : 'Practical limit from our chart series, Autocomplete to the Limit.') + ' Play it: kagayaki-7.github.io/singularity-game   @kagayakikiki';
+function apply(noHash) { const ly = bel.limitYear || PD.limitYear[1];
+  ft2.textContent = (Object.keys(bel).length ? 'Your assumptions, the game\u2019s model.' : 'Practical limit from our chart series, Autocomplete to the Limit.') + ' Play it: kagayaki-7.github.io/singularity-game   @kagayakikiki';
   if (!noHash) writeHash(); tour = false; capText = null; drop(); }
-function writeHash() { const a = Object.entries(bel).map(([k, v]) => k + ':' + v).join(','), g = F.filter(f => st[f.id] !== 'on').map(f => f.id + ':' + st[f.id]).join(','); const hs = (a ? 'a=' + a : '') + (a && g ? '&' : '') + (g ? 'g=' + g : ''); history.replaceState(null, '', hs ? '#' + hs : location.pathname + location.search); }
+function writeHash() { const a = Object.entries(bel).map(([k, v]) => k + ':' + v).join(','), g = SW.filter(r => sw[r[0]] !== r[2]).map(r => r[0] + ':' + (sw[r[0]] ? 'on' : 'off')).join(','); const hs = (a ? 'a=' + a : '') + (a && g ? '&' : '') + (g ? 'g=' + g : ''); history.replaceState(null, '', hs ? '#' + hs : location.pathname + location.search); }
 function readHash() { const q = new URLSearchParams(location.hash.slice(1));
   for (const x of (q.get('a') || '').split(',').filter(Boolean)) { const [k, v] = x.split(':'); if (PD[k] && inputs[k] && isFinite(+v)) { const r = PD[k], n = Math.min(r[3], Math.max(r[2], +v)); bel[k] = n; inputs[k].inp.value = n; inputs[k].show(); } }
-  for (const x of (q.get('g') || '').split(',').filter(Boolean)) { const [id, k] = x.split(':'), f = F.find(f => f.id === id); if (f && f.o.some(o => o.k === k)) st[id] = k; } }
+  for (const x of (q.get('g') || '').split(',').filter(Boolean)) { const [id, k] = x.split(':'); if (id in sw) sw[id] = k === 'on'; } }
 const _drop = drop; drop = function (sync) { _drop(sync); writeHash(); };
 $('areset').onclick = () => { for (const k in bel) delete bel[k]; for (const k in inputs) { inputs[k].inp.value = PD[k][1]; inputs[k].show(); } apply(); };
 $('share').onclick = async () => { writeHash(); const c = $('copied'); try { await navigator.clipboard.writeText(location.href); c.textContent = 'Link copied. It keeps your assumptions and gates.'; } catch (e) { c.textContent = 'Copy this link from the address bar.'; } };
