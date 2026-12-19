@@ -3,17 +3,41 @@
 <title>Singularity Game pachinko: where 100 futures land</title>
 <meta name="description" content="Drop 100 futures through the Singularity Game. Flip the gates, set your own assumptions about AI, and share your board.">
 <style>
-:root{--paper:#fffff8;--ink:#111;--grey:#6b6b66;--light:#d6d4c8;--road:#e9dfc6;--peg:#cfc8b4;--accent:#a4161a;
+:root{--paper:#fffff8;--ink:#111;--grey:#6b6b66;--light:#d6d4c8;--road:#ece4cf;--peg:#b9b19a;--accent:#a4161a;
 --shared:#2f6f6c;--zoo:#b5862a;--merge:#3f6fa8;--upload:#2f8fa0;--owners:#77756c;--left:#111;--orwell:#6f5a9c;--cat:#c46a5d;--doom:#a4161a;--mid:#8d8b82}
-:root[data-theme=dark]{--paper:#151513;--ink:#e8e6df;--grey:#9a9890;--light:#45443f;--road:#2f2b22;--peg:#55524a;--accent:#f0686b;
---shared:#7dbab4;--zoo:#d9b45a;--merge:#7fa6d9;--upload:#5fc0cf;--owners:#9a988f;--left:#e8e6df;--orwell:#9d8ad0;--cat:#d98a7e;--doom:#f0686b;--mid:#9a988f;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#151513;--ink:#e8e6df;--grey:#9a9890;--light:#45443f;--road:#2f2b22;--peg:#55524a;--accent:#f0686b;
+@media (prefers-color-scheme:dark){:root{--paper:#151513;--ink:#e8e6df;--grey:#9a9890;--light:#45443f;--road:#262420;--peg:#6a665b;--accent:#f0686b;
 --shared:#7dbab4;--zoo:#d9b45a;--merge:#7fa6d9;--upload:#5fc0cf;--owners:#9a988f;--left:#e8e6df;--orwell:#9d8ad0;--cat:#d98a7e;--doom:#f0686b;--mid:#9a988f;color-scheme:dark}}
+*{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink)}
 body{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
 main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 #wrap{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:22px;align-items:start}
 #board{max-width:760px}
+#stage{position:relative;width:100%;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#ov>*{position:absolute}
+#ov button{pointer-events:auto;font:inherit;cursor:pointer}
+#ov h1{left:44px;top:14px;margin:0;font-size:46px;line-height:1.1;font-weight:800;white-space:nowrap}
+#ov .sub{left:44px;top:74px;margin:0;font-size:23px;font-style:italic;color:var(--grey);white-space:nowrap}
+#cap{left:0;width:1080px;top:118px;margin:0;text-align:center;font-size:28px;font-weight:800;white-space:nowrap}
+.sign{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:7px 6px 8px;text-align:center}
+.sign .q{font-size:18px;line-height:22px;font-weight:800}
+.sign .fixed{font-size:14px;line-height:17px;color:var(--grey);font-weight:700;margin-top:4px}
+.chip,.pill{border:2px solid var(--grey);background:var(--paper);color:var(--ink);border-radius:999px;font-weight:700;white-space:nowrap}
+.chip{font-size:13.5px;line-height:17px;padding:3px 8px;margin-top:6px;max-width:100%;white-space:nowrap;border-radius:14px}
+.pill{font-size:19px;line-height:24px;padding:4px 14px}
+.chip:hover,.pill:hover,.chip:focus-visible,.pill:focus-visible{border-color:var(--ink);outline:none;box-shadow:0 0 0 2px var(--ink)}
+.chip.long{font-size:12px;padding:3px 5px;letter-spacing:-.2px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pill.on{background:var(--c);border-color:var(--c);color:var(--paper)}
+.plq{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:8px;align-items:center;color:var(--c)}.plq.dim{opacity:.45}
+.plq i{width:30px;height:30px;grid-row:1/3;align-self:start;margin-top:2px}.plq svg{width:30px;height:30px;display:block}
+.plq b{font-size:22px;line-height:26px;font-weight:800;white-space:nowrap}.plq.long b{font-size:18px}.plq span{grid-column:2/4;font-size:14px;line-height:17px;color:var(--grey);white-space:nowrap}
+.plq em{font-style:normal;font-size:24px;line-height:26px;font-weight:800}
+.runaway{border:2.5px dashed var(--mid);border-radius:12px;padding:8px 14px;line-height:1.25}.runaway b{display:block;font-size:22px;color:var(--mid)}.runaway span{font-size:15px;color:var(--grey)}
+.no{font-size:17px;font-weight:700;color:var(--grey)}
+.ft{font-size:16px;color:var(--grey);white-space:nowrap}
 #as{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding:4px 6px 10px 2px}
 #as summary{font-size:20px;font-weight:800;cursor:pointer;list-style:none;padding:6px 0}#as summary::-webkit-details-marker{display:none}
 #as summary::after{content:' \25BE';color:var(--grey)}#as details:not([open]) summary::after{content:' \25B8'}
@@ -22,33 +46,20 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 .sl output{font-weight:800;white-space:nowrap}.sl output.chg{color:var(--accent)}
 .sl input{width:100%;margin:6px 0 2px;accent-color:var(--ink);min-height:28px}
 .sl p{margin:0;font-size:12.5px;line-height:1.35;color:var(--grey)}
-.abtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.abtn button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;min-height:40px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
-#copied{font-size:13px;color:var(--grey);min-height:1.2em;margin:4px 0 0}
-@media(max-width:860px){#wrap{grid-template-columns:minmax(0,1fr)}#as{position:static;max-height:none;overflow:visible}#board{max-width:none}}
-svg{display:block;width:100%;height:auto}
-svg text{fill:var(--ink);font-family:inherit}
-.t1{font-size:46px;font-weight:800}.t2{font-size:23px;font-style:italic;fill:var(--grey)!important}
-.cap{font-size:28px;font-weight:800;text-anchor:middle}
-.q{font-size:21px;font-weight:700;text-anchor:middle;pointer-events:none}
-.gl{font-size:18px;font-weight:700;fill:var(--grey)!important}
-.en{font-size:24px;font-weight:800}.ec{font-size:24px;font-weight:800;text-anchor:end}.es{font-size:16px;fill:var(--grey)!important}
-.ft{font-size:17px;fill:var(--grey)!important}
-.pl{cursor:pointer}.pl rect{fill:var(--paper);stroke:var(--grey);stroke-width:2}.pl text{font-size:19px;font-weight:700;pointer-events:none}
-.arm{cursor:pointer}.arm g{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}.sgn{font-size:18px;font-weight:800;text-anchor:middle;pointer-events:none}
-.pl:hover rect,.pl:focus-visible rect{stroke:var(--ink);stroke-width:3}.pl:focus{outline:none}
-.pl.on rect{fill:var(--ink);stroke:var(--ink)}.pl.on text{fill:var(--paper)}
-.pl.on.off rect{fill:var(--c);stroke:var(--c)}
-#bar{display:flex;gap:8px;justify-content:center;margin:8px 0}
-#bar button{font:inherit;font-size:15px;font-weight:700;padding:9px 16px;min-height:42px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.abtn,#bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#bar{justify-content:center}
+.abtn button,#bar button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;min-height:42px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 #bar button.pri{background:var(--ink);color:var(--paper)}
-.notes{color:var(--grey);font-size:14px;margin:6px 8px}
+#copied{font-size:13px;color:var(--grey);min-height:1.2em;margin:4px 0 0}
+.notes{color:var(--grey);font-size:14px;margin:10px 8px}.notes a{color:var(--accent)}
+@media(max-width:860px){#wrap{grid-template-columns:minmax(0,1fr)}#as{position:static;max-height:none;overflow:visible}#board{max-width:none}}
 </style></head><body><main>
 <div id="wrap"><aside id="as"><details id="det" open><summary>Your assumptions</summary><div id="sls"></div><div class="abtn"><button type="button" id="areset">Back to ours</button><button type="button" id="share">Copy link</button></div><p id="copied" aria-live="polite"></p></details></aside><div id="board">
-<svg id="b" viewBox="0 0 1080 1920" role="group" aria-label="Pachinko board of the Singularity Game: 100 futures fall through six gates into nine endings"></svg>
+<div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="ov"><h1>Where 100 futures land</h1><p class="sub">Each ball is one future in the Singularity Game. Swing a gate, send them another way.</p><p id="cap" aria-live="polite"></p></div></div>
 <div id="bar"><button type="button" id="again" class="pri">Drop again</button><button type="button" id="reset">Reset gates</button><button type="button" id="tour">Play the tour</button></div>
 </div></div>
-<p class="notes">Tap an answer on any gate to flip it, or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A flipped gate raises the odds of its ending; it doesn't make it certain. The top gate follows your practical-limit year. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/" style="color:var(--accent)">Play the Singularity Game</a>.</p>
+<p class="notes">Tap an answer to swing its gate, or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The top gate follows your practical-limit year. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
 </main>
+<script src="three.min.js"></script>
 <script src="model.js"></script>
-<script src="pachinko.js"></script></body></html>
+<script src="pachinko.js"></script>
+</body></html>
