@@ -76,15 +76,15 @@ let tour = false, counts = null;
 const NOLIM = 50;   // "no practical intelligence limit": the model has no switch for it, so it stands in as takeover odds of NOLIM %
 const SW = [   // id, label, default, gate (question id + answer), side, y, title phrase when it leaves its default, ending
   ['limit', 'No practical intelligence limit', false, 'limitsoff', -1, G0, 'no practical intelligence limit', 'doom'],
-  ['slow', 'U.S. and China agree to slow down', true, 'brakesoff', -1, 500, 'no U.S.\u2013China slowdown', 'doom'],
-  ['labs', 'Regulate labs', true, 'labsoff', 1, 705, 'fully open AI', 'cat'],
-  ['dna', 'Screen DNA orders', true, 'biooff', 1, 890, 'no DNA screening', 'cat'],
+  ['slow', 'U.S. and China both slow down', true, 'brakesoff', -1, 500, 'the U.S. wins the AI race', 'doom'],
+  ['labs', 'Only labs can build superintelligence', true, 'labsoff', 1, 705, 'anyone can build superintelligence', 'cat'],
+  ['dna', 'Screen DNA orders', true, 'biooff', 1, 890, 'biology AI kept open', 'cat'],
   ['work', 'Require work for UBI', false, 'jobswork', -1, 1100, 'work required for UBI', 'left'],
-  ['own', 'UBI + Public Ownership', true, 'jobsubi', 1, 1100, 'UBI without public ownership', 'owners'],
-  ['merge', 'Allow merging with AI', false, 'becomemerge', -1, 1315, 'merging with AI', 'merge'],
-  ['upload', 'Allow uploads', false, 'becomeupload', 1, 1315, 'uploads', 'upload'],
-  ['surv', 'Guarantee safety through surveillance', false, 'chargestate', 1, 1530, 'safety through surveillance', 'orwell'],
-  ['people', 'People stay in charge', true, 'chargeon', -1, 0, 'AI in charge', 'zoo']];   // off = the game's "hand AI the keys" answer
+  ['own', 'UBI + public ownership of AI', true, 'jobsubi', 1, 1100, 'UBI only', 'owners'],
+  ['merge', 'Jobs can require brain chips', false, 'becomemerge', -1, 1315, 'jobs that require brain chips', 'merge'],
+  ['upload', 'Fund mind uploads', false, 'becomeupload', 1, 1315, 'funded mind uploads', 'upload'],
+  ['surv', 'Mass surveillance', false, 'chargestate', 1, 1530, 'mass surveillance', 'orwell'],
+  ['people', 'Humans make the final decision', true, 'chargeon', -1, 0, 'AI makes the final decision', 'zoo']];   // off = the game's "hand AI the keys" answer
 for (const r of SW) if (r[3]) r[5] = F.find(f => r[3].startsWith(f.id)).y;   // each switch sits by its own gate
 const sw = {}; for (const r of SW) sw[r[0]] = r[2];
 const swEl = {}, plaques = {};
@@ -185,10 +185,10 @@ function frame(ts) { const dt = Math.min(.05, (ts - last) / 1000 || 0); last = t
   if (balls.some(b => !b.sleep) || GATES.some(g => g.cur !== g.reach)) raf = requestAnimationFrame(frame); else { raf = 0; if (tour) setTimeout(nextTour, 1600); } }
 
 // ---- model ----
-const PL = { slow: { '2027': 'accel', '2028': 'dominate', '2029.5': 'shield', '2028.75': 'deny' }, labs: { '2028.5': 'open' }, dna: { '2027.75': 'bioopen' } };
+const PL = { slow: { '2028': 'dominate' }, labs: { '2028.5': 'open' }, dna: { '2027.75': 'bioopen' } };
 const plan = () => { const pl = Object.assign({}, BASE); for (const k in PL) if (!sw[k]) Object.assign(pl, PL[k]);
   if (sw.work) pl['2031'] = 'workreq'; else if (!sw.own) pl['2031'] = 'ubi'; if (sw.merge) pl['2032'] = 'merge'; if (sw.upload) pl['2032.5'] = 'upload';
-  if (sw.surv) Object.assign(pl, { '2029': 'race', '2031.5': 'surveil' }); if (!sw.people) pl['2030'] = 'handover'; return pl; };
+  if (sw.surv) pl['2031.5'] = 'surveil'; if (!sw.people) pl['2030'] = 'handover'; return pl; };
 const h100 = c => { const raw = {}, fl = {}; let s = 0; for (const k of BINS) { raw[k] = (c[k] || 0) / 3; fl[k] = Math.floor(raw[k]); s += fl[k]; } BINS.slice().sort((a, b) => (raw[b] - fl[b]) - (raw[a] - fl[a])).slice(0, 100 - s).forEach(k => fl[k]++); return fl; };
 let capText = null;
 // one title per combination: every switch left off its default is named, in board order; color = that switch's ending with the most futures
