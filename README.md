@@ -4,7 +4,8 @@ Drop 100 futures through the [Singularity Game](https://kagayaki-7.github.io/sin
 
 Each ball is one simulated future. The balls fall down a pegged chute with real physics (three.js). Every gate has a button beside it, and each button is one answer from the game, in the game's own words: U.S. and China both slow down, only labs can build superintelligence, screen DNA orders, require work for UBI, UBI + public ownership of AI, jobs can require brain chips, fund mind uploads, mass surveillance, and humans make the final decision. One more, no practical intelligence limit, is not in the game (see below). A filled button is on. Flip one (or tap its gate) and that gate swings into the stream as far as the odds say; the futures it catches roll off to one of nine endings, from Doom to Utopia. Zoo is the tray at the bottom. The title asks "What if...?" and names every button you moved off its default, so each combination has its own question.
 
-**Live:** https://kagayaki-7.github.io/singularity-pachinko/
+**Live:** https://kagayaki-7.github.io/singularity-pachinko/  
+**日本語:** https://kagayaki-7.github.io/singularity-pachinko/?lang=ja
 
 ## Put in your own assumptions
 

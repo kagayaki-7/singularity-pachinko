@@ -64,6 +64,7 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 .abtn button,#bar button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;min-height:42px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 #bar button.pri{background:var(--ink);color:var(--paper)}
 #copied{font-size:13px;color:var(--grey);min-height:1.2em;margin:4px 0 0}
+:lang(ja) #cap{word-break:keep-all;line-break:strict}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .notes{color:var(--grey);font-size:14px;margin:10px 8px}.notes a{color:var(--accent)}
 @media(max-width:860px){#wrap{grid-template-columns:minmax(0,1fr)}#as{position:static;max-height:none;overflow:visible}#board{max-width:none}}
@@ -71,7 +72,7 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 <div id="wrap"><aside id="as"><details id="det" open><summary>Your assumptions</summary><div id="sls"></div><div class="abtn"><button type="button" id="areset">Back to ours</button><button type="button" id="share">Copy link</button></div><p id="copied" aria-live="polite"></p></details></aside><div id="board">
 <h1 class="vh">Where 100 futures land: Singularity Game pachinko</h1>
 <div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="ov"><p id="cap" aria-live="polite"></p></div></div>
-<div id="bar"><button type="button" id="again" class="pri">Drop again</button><button type="button" id="reset">Reset gates</button><button type="button" id="tour">Play the tour</button></div>
+<div id="bar"><button type="button" id="again" class="pri">Drop again</button><button type="button" id="reset">Reset gates</button><button type="button" id="tour">Play the tour</button><button type="button" id="lang">日本語</button></div>
 </div></div>
 <p class="notes">Tap a button, or its gate, to switch it on (filled, solid dot) or off (dashed outline, hollow dot), or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The game's model has no switch for "no limits", so that answer is a stand-in: it sets the chance that AI takes over to 50% instead of the game's 5%. That number is our guess, not a measurement. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
 </main>

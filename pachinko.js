@@ -9,6 +9,20 @@ const T = ['2027','2027.5','2027.75','2028','2028.5','2028.75','2029','2029.5','
 const BASE = {'2027':'pace','2027.5':'license','2027.75':'dnascreen','2028':'pass','2028.5':'hold','2028.75':'rights','2029':'curb','2029.5':'liable','2029.75':'wbuild','2030':'human','2030.5':'pass','2030.75':'loyal','2031':'social','2031.5':'defend','2031.75':'rfree','2032':'mchoice','2032.5':'pass'};
 const NAME = { shared: 'Utopia', zoo: 'Zoo', merge: 'The merge', upload: 'Pantheon', owners: 'Technofeudalism', left: 'Underclass', orwell: 'Orwell', cat: 'Catastrophe', doom: 'Doom' };
 const GIST = { doom: 'AI takes over', cat: 'Pandemic or war', zoo: 'Fed, comfy, powerless', orwell: 'Watched, ruled from above', left: 'No work, so no pay', owners: 'AI owners hold everything', merge: 'Brains wired to AI', upload: 'Minds run as software', shared: 'Abundance, people still in charge' };
+// ---- Japanese: ?lang=ja (answers and endings use the game's own Japanese) ----
+const JA = new URLSearchParams(location.search).get('lang') === 'ja';
+if (JA) { Object.assign(NAME, { shared: 'ユートピア', zoo: '動物園', merge: '融合', upload: 'パンテオン', owners: 'テクノ封建制', left: '下層階級', orwell: 'オーウェル', cat: '大惨事', doom: '破滅' });
+  Object.assign(GIST, { doom: 'AIが支配する', cat: 'パンデミックか戦争', zoo: '満たされ快適だが無力', orwell: '監視され、上から支配される', left: '仕事がなく、収入もない', owners: 'AIの所有者がすべてを握る', merge: '脳がAIとつながる', upload: '心がソフトウェアとして動く', shared: '豊かで、人々が今も主導権を持つ' }); }
+const SWJA = { limit: ['知能に実用上の限界はない', '知能に実用上の限界がない'], slow: ['米中がともに減速する', '米国がAI競争に勝つ'], labs: ['超知能を作れるのは研究所だけ', '誰でも超知能を作れる'],
+  dna: ['DNAの注文を審査する', '生物学AIが公開のままである'], work: ['UBIに就労を条件づける', 'UBIに就労が条件づけられる'], own: ['UBI＋AIの公的所有', 'UBIだけでAIの公的所有がない'],
+  merge: ['仕事で脳チップを求めてよい', '仕事で脳チップを求められる'], upload: ['マインドアップロードに資金を出す', 'マインドアップロードに資金が出る'], surv: ['大規模監視', '大規模監視がある'], people: ['最終決定は人間', '最終決定をAIがする'] };
+const TX = JA ? { ft1: '玉1つ＝ゲームのモデルが描く100の未来の1つ（2045年まで300回試行、100あたりで表示）。各ゲートは、その結末の確率の分だけ開く。', ftYou: 'あなたの前提、ゲームのモデル。', ftOurs: '実用上の限界は当シリーズのチャート「Autocomplete to the Limit」より。', play: 'プレイ: ',
+    copied: 'リンクをコピーしました。前提とゲートも保存されます。', nocopy: 'アドレスバーからこのリンクをコピーしてください。', base: 'もし知能に実用上の限界があり、最終決定を人間がするとしたら？',
+    h3: ['どれだけ賢く、どれだけ速く', 'どれだけ危険か'],
+    sl: { limitYear: ['実用上の限界: 知能を増やしても得にならなくなる時期', 'シリーズの基準: 経済的な限界は2031年半ば。'], kPost: ['AGI後の普及の速さ', 'シナリオ上の仮定。'], econDouble: ['経済が倍増する最短期間', 'Davidson（Open Philanthropy、2021年）: 年30％超、約2.5年が爆発的成長の通常の基準。'],
+      robotDouble: ['人型ロボットが倍増する期間', '2024〜2026年の実測: ごく小さな母数から年約5倍。'], keepPhys: ['人に頼みたい対面の仕事', '介護、教育、パフォーマンス。'], pControl: ['p(doom): AIが永久に支配する確率', '誰も測ったことがない。'],
+      pOrwell: ['p(orwell): 少数の集団がAIで権力を握り続ける確率', '誰も測ったことがない。'], misuse: ['人為的な大惨事が起きる年あたりの確率', '人工パンデミック、サイバー破壊工作、戦争。誰もが研究者並みのAIを使えるようになった年から、防御が追いつくまで。'],
+      lag: ['研究所のAIを誰でも動かせるまでの月数', 'Schneier（2026年12月）: オープンモデルは最先端から「ほんの数か月遅れ」。'] } } : null;
 const BINS = ['doom', 'cat', 'orwell', 'left', 'owners', 'zoo', 'merge', 'upload', 'shared'], BOT = 'zoo';   // BOT: the ending at the bottom of the chute
 // the questions; each answer keeps the futures in the chute (down) or opens a gate to an ending, and maps to the game's own answers
 const F = [
@@ -85,6 +99,7 @@ const SW = [   // id, label, default, gate (question id + answer), side, y, titl
   ['upload', 'Fund mind uploads', false, 'becomeupload', 1, 1315, 'mind uploads are funded', 'upload'],
   ['surv', 'Mass surveillance', false, 'chargestate', 1, 1530, 'there is mass surveillance', 'orwell'],
   ['people', 'Humans make the final decision', true, 'chargeon', -1, 0, 'AI makes the final decision', 'zoo']];   // off = the game's "hand AI the keys" answer
+if (JA) for (const r of SW) { r[1] = SWJA[r[0]][0]; r[6] = SWJA[r[0]][1]; }
 for (const r of SW) if (r[3]) r[5] = F.find(f => r[3].startsWith(f.id)).y;   // each switch sits by its own gate
 const sw = {}; for (const r of SW) sw[r[0]] = r[2];
 const swEl = {}, plaques = {};
@@ -101,7 +116,7 @@ function plaque(k, t, cx, cy) { const nm = at(h('div', 'plq'), t.x0 - 30, t.floo
   h('b', null, NAME[k], nm); nm.title = GIST[k]; plaques[k] = { el: { classList: { toggle: (n, v) => { nm.classList.toggle(n, v); c.classList.toggle(n, v); } } }, c }; }
 for (const g of GATES) if (g.tray) plaque(g.end, g.tray, (g.tray.x0 + g.tray.x1) / 2, g.y + 14);
 plaque(BOT, UT, UT.x0 - 45, UT.top - 44);   // Zoo's count sits above its tray's left rim, outside the funnel
-const ft1 = at(h('div', 'ft', 'One ball = one of 100 futures in the game\u2019s model (300 runs to 2045, per 100). Each gate swings out as far as its ending\u2019s odds.'), 44, UT.floor + 66, 1000);
+const ft1 = at(h('div', 'ft', JA ? TX.ft1 : 'One ball = one of 100 futures in the game\u2019s model (300 runs to 2045, per 100). Each gate swings out as far as its ending\u2019s odds.'), 44, UT.floor + 66, 1000);
 const ft2 = at(h('div', 'ft', ''), 44, UT.floor + 92, 1000);
 
 // ---- three.js scene: an orthographic camera tipped back, so board (x, y) lands at screen (x, y cos pitch) and the labels above line up ----
@@ -193,15 +208,16 @@ const h100 = c => { const raw = {}, fl = {}; let s = 0; for (const k of BINS) { 
 let capText = null;
 // one title per combination: every switch left off its default is named, in board order; color = that switch's ending with the most futures
 function scenario() { const c = SW.filter(r => sw[r[0]] !== r[2] && !(r[0] === 'own' && sw.work));
-  if (!c.length) return ['What if intelligence has practical limits and humans make the final decision?', 'shared'];
+  if (!c.length) return [JA ? TX.base : 'What if intelligence has practical limits and humans make the final decision?', 'shared'];
   const k = c.slice().sort((a, b) => counts[b[7]] - counts[a[7]])[0][7], w = c.map(r => r[6]);
   const t = w.length === 1 ? w[0] : w.length === 2 ? w.join(' and ') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1];
+  if (JA) return ['もし' + w.join('、\u200b') + 'としたら？', k];   // breaks only after 、 (see #cap:lang(ja))
   return ['What if ' + t + '?', k]; }   // every title is a question
 const syncBel = () => { const b = Object.assign({}, bel); if (sw.limit) b.pControl = Math.max(NOLIM, b.pControl || 0); window.GameModel.setBel(b); };
 var drop = function (sync) { cancelAnimationFrame(raf); syncBel(); counts = h100(window.GameModel.run(plan(), T)); seed = 7;
   for (const [id, , def] of SW) { const b = swEl[id]; b.classList.toggle('on', sw[id]); b.classList.toggle('open', sw[id] !== def); b.setAttribute('aria-checked', sw[id]); }
   swEl.own.disabled = sw.work;   // the game has one answer for pay: work rules win
-  const [sn, sk] = scenario(); cap.textContent = sn; cap.style.color = `var(--${sk})`; cap.style.fontSize = (sn.length <= 36 ? 50 : sn.length <= 62 ? 40 : sn.length <= 110 ? 32 : sn.length <= 170 ? 26 : 21) + 'px';
+  const [sn, sk] = scenario(); cap.textContent = sn; cap.style.color = `var(--${sk})`; const sl = JA ? sn.length * 1.9 : sn.length; cap.style.fontSize = (sl <= 36 ? 50 : sl <= 62 ? 40 : sl <= 110 ? 32 : sl <= 170 ? 26 : 21) + 'px';
   for (const k of BINS) { landed[k] = 0; if (plaques[k]) { plaques[k].c.textContent = '0'; plaques[k].el.classList.toggle('dim', !counts[k]); } }
   // how many futures each gate catches: Catastrophe's go through whichever of its two gates is open
   const n = { catA: !sw.labs ? (!sw.dna ? Math.floor(counts.cat / 2) : counts.cat) : 0, doomA: sw.limit ? (!sw.slow ? Math.floor(counts.doom / 2) : counts.doom) : 0 }; n.catB = counts.cat - n.catA; n.doomB = counts.doom - n.doomA;
@@ -230,17 +246,17 @@ $('tour').onclick = () => { tour = true; ti = 0; setTour(0); };
 const AK = [['How smart, how fast', ['limitYear', 'kPost', 'econDouble', 'robotDouble', 'keepPhys']], ['How dangerous', ['pControl', 'pOrwell', 'misuse', 'lag']]];
 const PD = {}; for (const r of window.World.P) PD[r[0]] = r;
 const bel = {}, sls = $('sls'), inputs = {};
-const when = y => { const f = y - Math.floor(y); return (f < .2 ? 'start of ' : f < .45 ? 'early ' : f < .7 ? 'mid-' : 'late ') + Math.floor(y); };
-const fmt = (k, v) => { const r = PD[k]; if (k === 'limitYear') return when(v); if (r[7] === 'year') return String(v); if (r[7] === '%') return v + '%'; if (r[7] === 'years') return v + ' yrs'; if (r[7] === 'months') return v + ' mo'; if (r[7] === '% a year') return v + '%/yr'; if (r[7] === 'share of gap closed a year') return Math.round(v * 100) + '%/yr'; return v + ' ' + r[7]; };
+const when = y => { const f = y - Math.floor(y); if (JA) return Math.floor(y) + '年' + (f < .2 ? '初め' : f < .45 ? '前半' : f < .7 ? '半ば' : '後半'); return (f < .2 ? 'start of ' : f < .45 ? 'early ' : f < .7 ? 'mid-' : 'late ') + Math.floor(y); };
+const fmt = (k, v) => { const r = PD[k]; if (k === 'limitYear') return when(v); if (r[7] === 'year') return String(v); if (r[7] === '%') return v + '%'; if (r[7] === 'years') return v + (JA ? '年' : ' yrs'); if (r[7] === 'months') return v + (JA ? 'か月' : ' mo'); if (r[7] === '% a year') return v + (JA ? '%/年' : '%/yr'); if (r[7] === 'share of gap closed a year') return Math.round(v * 100) + (JA ? '%/年' : '%/yr'); return v + ' ' + r[7]; };
 const firstSentence = t => { const m = t.match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; };
-for (const [hd, ks] of AK) { h('h3', null, hd, sls);
-  for (const k of ks) { const r = PD[k], d = h('div', 'sl', null, sls), lb = h('label', null, null, d), sp = h('span', null, k === 'limitYear' ? 'Practical limit: more intelligence stops paying off' : r[6], lb), out = h('output', null, null, lb), inp = h('input', null, null, d);
-    lb.htmlFor = inp.id = 'a-' + k; Object.assign(inp, { type: 'range', min: r[2], max: r[3], step: r[4], value: r[1] }); const note = h('p', null, firstSentence(r[8] || ''), d); note.title = r[8] || '';
+for (const [hd, ks] of AK) { h('h3', null, JA ? TX.h3[AK.findIndex(a => a[0] === hd)] : hd, sls);
+  for (const k of ks) { const r = PD[k], d = h('div', 'sl', null, sls), lb = h('label', null, null, d), sp = h('span', null, JA ? TX.sl[k][0] : k === 'limitYear' ? 'Practical limit: more intelligence stops paying off' : r[6], lb), out = h('output', null, null, lb), inp = h('input', null, null, d);
+    lb.htmlFor = inp.id = 'a-' + k; Object.assign(inp, { type: 'range', min: r[2], max: r[3], step: r[4], value: r[1] }); const note = h('p', null, JA ? TX.sl[k][1] : firstSentence(r[8] || ''), d); note.title = r[8] || '';
     const show = () => { const v = +inp.value; out.textContent = fmt(k, v); out.classList.toggle('chg', v !== r[1]); };
     inp.addEventListener('input', show); inp.addEventListener('change', () => { const v = +inp.value; if (v === r[1]) delete bel[k]; else bel[k] = v; apply(); });
     inputs[k] = { inp, show }; show(); } }
 function apply(noHash) { const ly = bel.limitYear || PD.limitYear[1];
-  ft2.textContent = (Object.keys(bel).length ? 'Your assumptions, the game\u2019s model.' : 'Practical limit from our chart series, Autocomplete to the Limit.') + ' Play it: kagayaki-7.github.io/singularity-game   @kagayakikiki';
+  ft2.textContent = JA ? (Object.keys(bel).length ? TX.ftYou : TX.ftOurs) + TX.play + 'kagayaki-7.github.io/singularity-game   @kagayakikiki' : (Object.keys(bel).length ? 'Your assumptions, the game\u2019s model.' : 'Practical limit from our chart series, Autocomplete to the Limit.') + ' Play it: kagayaki-7.github.io/singularity-game   @kagayakikiki';
   if (!noHash) writeHash(); tour = false; capText = null; drop(); }
 function writeHash() { const a = Object.entries(bel).map(([k, v]) => k + ':' + v).join(','), g = SW.filter(r => sw[r[0]] !== r[2]).map(r => r[0] + ':' + (sw[r[0]] ? 'on' : 'off')).join(','); const hs = (a ? 'a=' + a : '') + (a && g ? '&' : '') + (g ? 'g=' + g : ''); history.replaceState(null, '', hs ? '#' + hs : location.pathname + location.search); }
 function readHash() { const q = new URLSearchParams(location.hash.slice(1));
@@ -248,8 +264,15 @@ function readHash() { const q = new URLSearchParams(location.hash.slice(1));
   for (const x of (q.get('g') || '').split(',').filter(Boolean)) { const [id, k] = x.split(':'); if (id in sw) sw[id] = k === 'on'; } }
 const _drop = drop; drop = function (sync) { _drop(sync); writeHash(); };
 $('areset').onclick = () => { for (const k in bel) delete bel[k]; for (const k in inputs) { inputs[k].inp.value = PD[k][1]; inputs[k].show(); } apply(); };
-$('share').onclick = async () => { writeHash(); const c = $('copied'); try { await navigator.clipboard.writeText(location.href); c.textContent = 'Link copied. It keeps your assumptions and gates.'; } catch (e) { c.textContent = 'Copy this link from the address bar.'; } };
+$('share').onclick = async () => { writeHash(); const c = $('copied'); try { await navigator.clipboard.writeText(location.href); c.textContent = JA ? TX.copied : 'Link copied. It keeps your assumptions and gates.'; } catch (e) { c.textContent = JA ? TX.nocopy : 'Copy this link from the address bar.'; } };
 if (matchMedia('(max-width:860px)').matches) $('det').open = false;
 new ResizeObserver(size).observe(stage);
+// page text and the language button (?lang=ja keeps your hash)
+{ const lb = $('lang'); lb.textContent = JA ? 'English' : '日本語'; lb.lang = JA ? 'en' : 'ja';
+  lb.onclick = () => { const u = new URL(location.href); if (JA) u.searchParams.delete('lang'); else u.searchParams.set('lang', 'ja'); location.replace(u.href); };
+  if (JA) { document.documentElement.lang = 'ja'; document.title = 'シンギュラリティ・ゲームのパチンコ: 100の未来の行き先';
+    const T = { again: 'もう一度落とす', reset: 'ゲートを戻す', tour: 'ツアーを再生', areset: '元の値に戻す', share: 'リンクをコピー' }; for (const k in T) $(k).textContent = T[k];
+    document.querySelector('#det summary').textContent = 'あなたの前提'; document.querySelector('h1.vh').textContent = '100の未来の行き先: シンギュラリティ・ゲームのパチンコ';
+    document.querySelector('.notes').innerHTML = 'ボタンかそのゲートをタップすると、オン（塗りつぶし、黒い点）とオフ（点線の枠、白い点）が切り替わります。前提のスライダーを自分の予想に動かすこともできます。リンクには両方が保存されるので、自分の盤面を共有できます。玉の1つ1つは、シンギュラリティ・ゲーム自身のモデルが描く100の未来の1つです（2045年まで300回試行、100あたりで表示）。ゲートはその結末の確率の分だけ流れに開くので、開いたゲートは確率を上げますが、結末を確定させるわけではありません。ゲームのモデルには「知能に実用上の限界はない」という選択肢がないため、このボタンは代用です。AIが支配する確率を、ゲームの5％ではなく50％にします。この数字は私たちの推測で、測定値ではありません。初期値はゲームのものです。<a href="https://kagayaki-7.github.io/singularity-game/?lang=ja">シンギュラリティ・ゲームをプレイ</a>。'; } }
 readHash(); theme(); size(); apply(true);
 })();
