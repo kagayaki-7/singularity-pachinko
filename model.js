@@ -184,7 +184,7 @@
     return { S, ev, p };
   }
   // ---- how a simulated world ends ----
-  const OUT = [['doom', 'p(doom)', 'AI takes control and people lose it for good.'], ['orwell', 'p(orwell)', 'A small group uses AI to watch and control everyone else.'], ['cat', 'Catastrophic misuse', 'Pandemic, sabotage or war. People survive it.'], ['left', 'Permanent underclass', 'People survive, but someone who owns nothing lives worse than in 2025.'], ['merge', 'The merge', 'Comfortable, and most people think with AI built in. Whether they are still us is the argument.'], ['upload', 'p(pantheon)', 'Most people live as uploaded minds, run as software. Whether an upload is the person, and what happens to the copies, is the argument.'], ['zoo', 'p(zoo)', 'Comfortable but powerless. AI makes the decisions.'], ['owners', 'Technofeudalism', 'Comfortable, but the richest 1% hold 45% or more.'], ['shared', 'Shared prosperity', 'Comfortable, everyone owns a share and humans decide. The good ending, not a utopia.']];
+  const OUT = [['doom', 'p(doom)', 'AI takes control and people lose it for good.'], ['orwell', 'p(orwell)', 'A small group uses AI to watch and control everyone else.'], ['cat', 'Catastrophic misuse', 'Pandemic, sabotage or war. People survive it.'], ['left', 'Permanent underclass', 'People survive, but someone who owns nothing lives worse than in 2025.'], ['merge', 'The merge', 'Comfortable, and most people think with AI built in. Whether they are still us is the argument.'], ['upload', 'p(pantheon)', 'Most people live as uploaded minds, run as software. Whether an upload is the person, and what happens to the copies, is the argument.'], ['zoo', 'AI government', 'Comfortable but powerless. AI makes the decisions.'], ['owners', 'Technofeudalism', 'Comfortable, but the richest 1% hold 45% or more.'], ['shared', 'Human government', 'Comfortable, everyone owns a share and humans decide.'], ['hybrid', 'AI-human hybrid', 'Comfortable, everyone owns a share, AI does the routine work and humans decide.']];
   function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function orwellOdds(p) { const fund = 1 - 0.5 * clamp(p.fundStake / 20), lab = fund * (1 + (p.lag - 6) / 36) * (1 - p.pace / 60), state = 1 + 1.5 * p.pace / 60; const human = 1 - 0.5 * p.sign / 100 * (1 - (p.copies || 0) / 100); return clamp((p.pOrwell || 0) / 100 * human * (lab + state) / 2, 0, 0.95); }
   function classify(R, r1, r2, r3) {
@@ -202,14 +202,14 @@
     if (p.merge >= 50) return 'merge';
     if (s.aiDone * (1 - p.sign / 100 * (1 - (p.copies || 0) / 100)) * (1 - p.merge / 100) * (1 - (p.upload || 0) / 100) > 0.5) return 'zoo';
     if (s.ws2 && s.ws2[0] >= 0.45) return 'owners';
-    return 'shared';
+    return p.hybrid ? 'hybrid' : 'shared'; // people decide: with AI doing the routine work (hybrid), or on their own
   }
   function monte(pIn, n = 300, seed = 7, lean = false) {
     const p0 = Object.assign(defaults(), pIn || {}), r = rng(seed), runs = [], counts = Object.fromEntries(OUT.map(o => [o[0], 0])), order = [];
     for (let i = 0; i < n; i++) { const q = {};
       for (const [k, , lo, hi] of P) { if (k === 'pace' || k === 'copies' || k === 'pOrwell' || k === 'upload') { q[k] = p0[k]; continue; } const w = (hi - lo) * 0.2, u = r() + r() - 1; q[k] = clamp(p0[k] + u * w, lo, hi); }
       q.pControl = p0.pControl; q.misuse = p0.misuse; q.pace = p0.pace; q.pOrwell = p0.pOrwell; // the danger odds are the viewer's own; not blurred
-      for (const k of ['robotStop', 'robotSlow', 'robotSlowYear', 'noUbi', 'benWork', 'sortYear']) if (p0[k] != null) q[k] = p0[k];
+      for (const k of ['robotStop', 'robotSlow', 'robotSlowYear', 'noUbi', 'benWork', 'sortYear', 'hybrid']) if (p0[k] != null) q[k] = p0[k];
       // optional: uploading only arrives in a share of the worlds (uploadOdds, 0..1), drawn from a sequence of its own so no other draw moves; where it does not arrive nothing changes, and where it does, pay can fall (uploadWage)
       if (p0.uploadOdds != null) { const hit = ((i * 0.6180339887 + 0.19) % 1) < p0.uploadOdds; q.upload = hit ? p0.upload : 0; if (hit && p0.uploadWage) q.wageFloor = q.wageFloor * p0.uploadWage; }
       // optional: brain chips only become good enough to think with in a share of the worlds (mergeOdds, 0..1), from a sequence of its own; where they do not, at most the personal-choice share merges
@@ -223,12 +223,11 @@
   const at = (R, t) => R.S[Math.round((clamp(t, T0, T1) - T0) / DT)];
   root.World = { run, at, monte, band, classify, OUT, P, M, TH, defaults, T0, T1, DT, lin, clamp };
 })(typeof module !== 'undefined' ? module.exports : window);
-
 (function(){const W=window.World, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));let moves=[], BEL={};
   const PK = { bioboth: ['dnascreen', 'biolock'], social: ['ubi', 'fund'], votes: ['rights', 'vote'], chinaboth: ['treaty', 'deter'], realboth: ['label', 'verify'] };
   const BASE = { fundStake: 0, sign: 10, ubiYear: 2032, ubiRate: 25, sortYear: 2045 };
   function params() {
-    const d = W.defaults(), p = Object.assign({}, BASE, BEL); let pace = 0, rule = false, backs = 0;
+    const d = W.defaults(), p = Object.assign({}, BASE, BEL); let pace = 0, rule = 0, drag = 1, backs = 0;
     const g = k => (k in p ? p[k] : d[k]);
     // chances are moved on the odds scale (odds = p / (1 - p)), so several answers together can never pass 100%
     const od = (k, m) => { const v = Math.min(0.999, Math.max(0, g(k) / 100)), o = v / (1 - v) * m; p[k] = 100 * o / (1 + o); };
@@ -253,10 +252,11 @@
       if (k === 'public') { p.valuation = Math.max(0.3, g('valuation') - 0.1); od('pOrwell', 0.9); }
       if (k === 'wban') { od('pOrwell', 0.8); p.misuse = g('misuse') * 1.1; }
       if (k === 'surveil') { p.misuse = g('misuse') * 0.3; od('pOrwell', 3); }
-      if (k === 'handover') { rule = false; p.sign = 0; p.handed = 1; p.econDouble = g('econDouble') * 0.85; od('pControl', 1.5); }
+      if (k === 'handover') { rule = 0; p.sign = 0; p.handed = 1; p.econDouble = g('econDouble') * 0.85; od('pControl', 1.5); }
       if (k === 'license') { backs++; pace += 3; p.lag = g('lag') + (y <= 2028 ? 12 : 6); od('pControl', 0.68); p.valuation = Math.min(1, g('valuation') + 0.15); }
       if (k === 'hold') { p.lag = g('lag') + (y <= 2028 ? 12 : 6); p.kPost = g('kPost') * 0.9; p.misuse = g('misuse') * 0.75; }
-      if (k === 'human') { delete p.handed; rule = true; p.econDouble = g('econDouble') * 1.3; }
+      if (k === 'human') { delete p.handed; delete p.hybrid; rule = 0.5; drag = 1.3; p.econDouble = g('econDouble') * drag; }
+      if (k === 'hybrid') { delete p.handed; rule = 0.6; drag = 1.15; p.hybrid = 1; p.econDouble = g('econDouble') * drag; od('pControl', 1.25); }
       if (k === 'ubi') p.ubiYear = Math.min(p.ubiYear, y);
       if (k === 'fund') { p.fundStake = 20; p.fundYear = y; p.powerAdd = g('powerAdd') * 0.9; }
       if (k === 'dnascreen') p.misuse = g('misuse') * 0.7;
@@ -282,8 +282,7 @@
     if (p.rightsCut) { p.sign = Math.max(0, p.sign - p.rightsCut); delete p.rightsCut; }
     if (p.denyAdd) { if (!p.handed) p.sign = Math.min(100, p.sign + p.denyAdd); delete p.denyAdd; }
     if (p.loyalAdd) { if (!p.handed) p.sign = Math.min(100, p.sign + p.loyalAdd); delete p.loyalAdd; }
-    // a person's final say holds in a share of the futures: half with the law, a tenth more for each answer that backs it (a regulator who inspects, company liability, an assistant loyal to its user)
-    { const odds = (rule ? 0.5 : 0) + 0.1 * backs; if (odds > 0 && !p.handed) { const miss = g('sign'); p.signMiss = miss; p.signHold = Math.min(100, 60 + miss); p.signOdds = odds; if (rule) { p.sign = p.signHold; p.signDrag = 1.3; } } }
+    // a person's final say holds in a share of the futures: half with the law, six in ten with a hybrid, a tenth more for each answer that backs it (a regulator who inspects, company liability, an assistant loyal to its user)
+    { const odds = Math.round(10 * (rule + 0.1 * backs)) / 10; if (odds > 0 && !p.handed) { const miss = g('sign'); p.signMiss = miss; p.signHold = Math.min(100, 60 + miss); p.signOdds = odds; if (rule) { p.sign = p.signHold; p.signDrag = drag; } } }
     delete p.handed; p.powerAdd = Math.min(45, g('powerAdd')); p.pOrwell = Math.min(90, g('pOrwell')); p.pace = Math.min(60, Math.round(pace)); p.lag = Math.min(24, g('lag')); p.pControl = Math.min(99, g('pControl')); p.misuse = Math.min(12, g('misuse')); return p;
-  }
-window.GameModel={setBel(b){BEL=b;},run(pl,T){moves=T.map(y=>[pl[y],Math.floor(+y)]);const p=Object.assign(W.defaults(),params());return W.monte(p,300,7,true).counts;}};})();
+  }window.GameModel={setBel(b){BEL=b;},run(pl,T){moves=T.map(y=>[pl[y],Math.floor(+y)]);const p=Object.assign(W.defaults(),params());return W.monte(p,300,7,true).counts;}};})();

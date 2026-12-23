@@ -4,9 +4,9 @@
 <meta name="description" content="Drop 100 futures through the Singularity Game. Flip the gates, set your own assumptions about AI, and share your board.">
 <style>
 :root{--paper:#fffff8;--ink:#111;--grey:#6b6b66;--light:#d6d4c8;--road:#ece4cf;--peg:#b9b19a;--accent:#a4161a;
---shared:#2f6f6c;--zoo:#b5862a;--merge:#3f6fa8;--upload:#2f8fa0;--owners:#77756c;--left:#111;--orwell:#6f5a9c;--cat:#c46a5d;--doom:#a4161a;--mid:#8d8b82}
+--shared:#6b8f2a;--hybrid:#2f6f6c;--zoo:#b5862a;--merge:#3f6fa8;--upload:#2f8fa0;--owners:#77756c;--left:#111;--orwell:#6f5a9c;--cat:#c46a5d;--doom:#a4161a;--mid:#8d8b82}
 @media (prefers-color-scheme:dark){:root{--paper:#151513;--ink:#e8e6df;--grey:#9a9890;--light:#45443f;--road:#262420;--peg:#6a665b;--accent:#f0686b;
---shared:#7dbab4;--zoo:#d9b45a;--merge:#7fa6d9;--upload:#5fc0cf;--owners:#9a988f;--left:#e8e6df;--orwell:#9d8ad0;--cat:#d98a7e;--doom:#f0686b;--mid:#9a988f;color-scheme:dark}}
+--shared:#a9cc62;--hybrid:#7dbab4;--zoo:#d9b45a;--merge:#7fa6d9;--upload:#5fc0cf;--owners:#9a988f;--left:#e8e6df;--orwell:#9d8ad0;--cat:#d98a7e;--doom:#f0686b;--mid:#9a988f;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink)}
 body{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -74,7 +74,7 @@ main{max-width:1160px;margin:0 auto;padding:8px 10px 30px}
 <div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="ov"><p id="cap" aria-live="polite"></p></div></div>
 <div id="bar"><button type="button" id="again" class="pri">Drop again</button><button type="button" id="reset">Reset gates</button><button type="button" id="tour">Play the tour</button><button type="button" id="lang">日本語</button></div>
 </div></div>
-<p class="notes">Tap a button, or its gate, to switch it on (filled, solid dot) or off (dashed outline, hollow dot), or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The game's model has no switch for "no limits", so that answer is a stand-in: it sets the chance that AI takes over to 50% instead of the game's 5%. That number is our guess, not a measurement. Starting values are the game's. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
+<p class="notes">Tap a button, or its gate, to switch it on (filled, solid dot) or off (dashed outline, hollow dot), or move the assumptions to your own bets; the link keeps both, so you can share your board. Each ball is one of 100 futures from the Singularity Game's own model (300 runs to 2045, shown per 100). A gate swings into the stream as far as its ending's odds, so an open gate raises those odds without making the ending certain. The game's model has no switch for "no limits", so that answer is a stand-in: it sets the chance that AI takes over to 50% instead of the game's 5%. That number is our guess, not a measurement. Starting values are the game's. "Who makes the final decision?" has three answers, and the AI-human hybrid is the game's recommended one. Its numbers (the rule holds in 60 of 100 futures, 50 when humans sign off on everything; the economy takes 15% longer to double; the starting odds of Doom are 1.25 times higher) are the game's own estimates, not findings. Without public ownership of AI, the hybrid mostly ends in technofeudalism. <a href="https://kagayaki-7.github.io/singularity-game/">Play the Singularity Game</a>.</p>
 </main>
 <script src="three.min.js"></script>
 <script src="model.js"></script>
